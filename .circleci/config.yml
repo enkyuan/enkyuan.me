@@ -1,0 +1,131 @@
+version: 2.1
+
+# CI and deploys for enkyuan.me.
+#
+# Every push runs `verify` and `build` in parallel. On main, `deploy` publishes
+# the built site to the `gh-pages` branch, which GitHub Pages serves at the
+# custom domain in static/CNAME. One-time setup is in README.md (Deploy).
+
+executors:
+  bun:
+    docker:
+      - image: cimg/base:current
+    resource_class: medium
+    environment:
+      # Keep in step with "packageManager" in package.json (tests/ci.test.ts).
+      BUN_VERSION: 1.4.4
+
+commands:
+  setup-bun:
+    description: Install the pinned Bun, cached by version.
+    steps:
+      - restore_cache:
+          keys:
+            - bun-v1-{{ arch }}-{{ .Environment.BUN_VERSION }}
+      - run:
+          name: Install Bun
+          command: |
+            if [ ! -x "$HOME/.bun/bin/bun" ]; then
+              curl -fsSL https://bun.sh/install | bash -s "bun-v${BUN_VERSION}"
+            fi
+            echo 'export PATH="$HOME/.bun/bin:$PATH"' >> "$BASH_ENV"
+      - save_cache:
+          key: bun-v1-{{ arch }}-{{ .Environment.BUN_VERSION }}
+          paths:
+            - ~/.bun/bin
+
+  install-deps:
+    description: Install dependencies from the lockfile, cached by its checksum.
+    steps:
+      - restore_cache:
+          keys:
+            - deps-v1-{{ checksum "bun.lock" }}
+      - run:
+          name: Install dependencies
+          command: bun install --frozen-lockfile
+      - save_cache:
+          key: deps-v1-{{ checksum "bun.lock" }}
+          paths:
+            - ~/.bun/install/cache
+
+jobs:
+  verify:
+    executor: bun
+    steps:
+      - checkout
+      - setup-bun
+      - install-deps
+      - run:
+          name: Lint
+          command: bun run lint
+      - run:
+          name: Check formatting
+          command: bun run check:format
+      - run:
+          name: Type check
+          command: bun run check
+      - run:
+          name: Test
+          command: bun test
+
+  build:
+    executor: bun
+    steps:
+      - checkout
+      - setup-bun
+      - install-deps
+      - run:
+          name: Build
+          command: bun run build
+      - persist_to_workspace:
+          root: .
+          paths:
+            - build
+
+  deploy:
+    executor: bun
+    steps:
+      - attach_workspace:
+          at: .
+      # Uses the project's additional SSH key: a GitHub deploy key with write access.
+      - add_ssh_keys
+      - run:
+          name: Publish build/ to gh-pages
+          command: |
+            # GitHub's published ed25519 host key, so the push never trusts on first use.
+            mkdir -p ~/.ssh
+            echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
+            git config --global user.name "circleci"
+            git config --global user.email "circleci@users.noreply.github.com"
+
+            # Keep the branch's history (no force-push): clone it, or start it on first deploy.
+            if git clone --quiet --depth 1 --branch gh-pages "$CIRCLE_REPOSITORY_URL" pages; then
+              find pages -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            else
+              git init --quiet pages
+              git -C pages checkout --quiet --orphan gh-pages
+              git -C pages remote add origin "$CIRCLE_REPOSITORY_URL"
+            fi
+            cp -R build/. pages/
+
+            cd pages
+            git add --all
+            if git diff --cached --quiet; then
+              echo "Site unchanged; nothing to deploy."
+              exit 0
+            fi
+            git commit --quiet -m "deploy: ${CIRCLE_SHA1}"
+            git push --quiet origin gh-pages
+
+workflows:
+  ci:
+    jobs:
+      - verify
+      - build
+      - deploy:
+          requires:
+            - verify
+            - build
+          filters:
+            branches:
+              only: main

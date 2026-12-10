@@ -1,8 +1,10 @@
 <script lang="ts">
 import { tick } from "svelte";
 import About from "$lib/components/about.svelte";
+import GlitchText from "$lib/components/ui/glitch-text.svelte";
 import Map from "$lib/components/ui/map.svelte";
 import { experiences } from "$lib/constants/experiences";
+import { glitchUnits } from "$lib/constants/glitch";
 import { projects } from "$lib/constants/projects";
 import "$lib/styles/entries.css";
 
@@ -21,11 +23,19 @@ let suppressTransition = $state(false);
 // Panels animate their staged entrance only the first time they're shown; revisits are instant.
 const entered = new Set<Tab>(["name"]);
 let animateContent = $state(false);
-let animateMap = $state(true);
+// The name panel enters once, on page load. It stays mounted (hidden) after
+// that, so its entrance is switched off on the first tab change: un-hiding it
+// would otherwise replay the glitch.
+let animateNamePanel = $state(true);
 let tabButtons: HTMLButtonElement[] = [];
 let activeEntries = $derived(
 	activeTab === "timeline" ? timelineEntries : activeTab === "work" ? workEntries : [],
 );
+
+// Hue keeps walking from one tab label into the next.
+function tabGlitchOffset(index: number) {
+	return tabs.slice(1, index).reduce((sum, tab) => sum + glitchUnits(tab.label), 0);
+}
 
 function staggerDelay(entryIndex: number, itemIndex: number) {
 	// Cap the per-entry base, not the total, so item order never collides on later entries.
@@ -38,7 +48,7 @@ async function selectTab(tab: Tab, fromKeyboard = false) {
 	const firstVisit = !entered.has(tab);
 	entered.add(tab);
 	animateContent = firstVisit;
-	animateMap = firstVisit;
+	animateNamePanel = false;
 	activeTab = tab;
 	await tick();
 	if (fromKeyboard) {
@@ -87,9 +97,9 @@ function handleTabKeydown(event: KeyboardEvent, index: number) {
 					onkeydown={(event) => handleTabKeydown(event, index)}
 				>
 					{#if tab.id === "name"}
-						<span class="hanzi-name" aria-hidden="true">袁恩康</span>
+						<span class="hanzi-name" aria-hidden="true"><GlitchText text="袁恩康" animate={false} hover /></span>
 					{:else}
-						{tab.label}
+						<GlitchText text={tab.label} offset={tabGlitchOffset(index)} />
 					{/if}
 				</button>
 			{/each}
@@ -101,8 +111,8 @@ function handleTabKeydown(event: KeyboardEvent, index: number) {
 			aria-labelledby="name-tab"
 			hidden={activeTab !== "name"}
 		>
-			<Map animate={animateMap} />
-			<About />
+			<Map animate={animateNamePanel} />
+			<About animate={animateNamePanel} />
 		</div>
 
 		{#if activeTab !== "name"}
@@ -119,7 +129,7 @@ function handleTabKeydown(event: KeyboardEvent, index: number) {
 							class="entry-date stagger-item"
 							style={`--stagger-delay: ${staggerDelay(entryIndex, 0)}ms`}
 						>
-							{entry.dates}
+							<GlitchText text={entry.dates} animate={animateContent} />
 						</p>
 						<div class="entry-copy">
 							<h2
@@ -127,9 +137,11 @@ function handleTabKeydown(event: KeyboardEvent, index: number) {
 								style={`--stagger-delay: ${staggerDelay(entryIndex, 1)}ms`}
 							>
 								{#if "href" in entry && entry.href}
-									<a class="entry-link" data-project={entry.title} href={entry.href}>{entry.title}</a>
+									<a class="entry-link" data-project={entry.title} href={entry.href}
+										><GlitchText text={entry.title} animate={animateContent} /></a
+									>
 								{:else}
-									{entry.title}
+									<GlitchText text={entry.title} animate={animateContent} />
 								{/if}
 							</h2>
 							{#if entry.description}
@@ -137,17 +149,31 @@ function handleTabKeydown(event: KeyboardEvent, index: number) {
 									class="stagger-item"
 									style={`--stagger-delay: ${staggerDelay(entryIndex, 2)}ms`}
 								>
-									{entry.description}
+									<GlitchText text={entry.description} unit="word" animate={animateContent} />
 								</p>
 							{/if}
 							{#each entry.achievements as achievement, itemIndex}
+								{@const linked = "link_href" in achievement && achievement.link_href ? achievement : undefined}
+								{@const textUnits = glitchUnits(achievement.text, "word")}
 								<p
 									class="stagger-item"
 									style={`--stagger-delay: ${staggerDelay(entryIndex, itemIndex + 3)}ms`}
 								>
-									{achievement.text}
-									{#if "link_href" in achievement && achievement.link_href}
-										<a class="entry-link" data-project={entry.title} href={achievement.link_href}>{achievement.link_text}</a>
+									<GlitchText
+										text={achievement.text}
+										unit="word"
+										animate={animateContent}
+										total={textUnits + (linked ? glitchUnits(linked.link_text, "word") : 0)}
+									/>
+									{#if linked}
+										<a class="entry-link" data-project={entry.title} href={linked.link_href}
+											><GlitchText
+												text={linked.link_text}
+												unit="word"
+												animate={animateContent}
+												offset={textUnits}
+											/></a
+										>
 									{/if}
 								</p>
 							{/each}
@@ -281,21 +307,12 @@ function handleTabKeydown(event: KeyboardEvent, index: number) {
 
 	.secondary-tab {
 		font-family: ".SF NS Rounded", "SF Pro Rounded", "Portfolio Rounded", sans-serif;
-		animation: secondary-tab-enter 240ms var(--ease-out) 180ms both;
+		/* Glitches in after the name settles; Work follows Timeline. */
+		--glitch-start: 180ms;
 	}
 
 	.secondary-tab:nth-child(3) {
-		animation-delay: 250ms;
-	}
-
-	@keyframes secondary-tab-enter {
-		from {
-			opacity: 0;
-		}
-
-		to {
-			opacity: 1;
-		}
+		--glitch-start: 250ms;
 	}
 
 	.suppress-transition .tab-list button {
@@ -328,10 +345,6 @@ function handleTabKeydown(event: KeyboardEvent, index: number) {
 	@media (prefers-reduced-motion: reduce) {
 		.tab-list button {
 			transition-duration: 0ms;
-		}
-
-		.secondary-tab {
-			animation: none;
 		}
 	}
 </style>

@@ -22,11 +22,6 @@
   transform-origin: center;
 }
 
-.animate .map-land-wave {
-  animation: map-wave-enter 250ms var(--ease-out) both;
-  animation-delay: calc(var(--wave-index) * 30ms);
-}
-
 .location-cell {
   fill: var(--location-color);
   transform: scale(1.08);
@@ -245,18 +240,6 @@
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
-}
-
-@keyframes map-wave-enter {
-  from {
-    opacity: 0;
-    transform: translateY(2px) scale(0.96);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
 }
 
 @keyframes map-fade {

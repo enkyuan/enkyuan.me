@@ -11,3 +11,5 @@
 
 - Run the existing Bun suite with `bun test` (tests live under `tests/`).
 - Run `bun run check`, `bun run lint`, `bun run check:format`, and `bun run build` before shipping.
+- CircleCI (`.circleci/config.yml`) runs the same checks on every push and deploys `main` to the `gh-pages` branch; there are no GitHub Actions workflows.
+- When bumping Bun, update both `packageManager` in `package.json` and `BUN_VERSION` in `.circleci/config.yml`.

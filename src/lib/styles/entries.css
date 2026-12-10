@@ -3,13 +3,12 @@
 }
 
 /*
- * Keyframe (not a transition) because the entrance must re-run when switching
- * between Timeline and Work, which reuse the same nodes. The {#each} is keyed on
- * activeTab so items remount and the keyframe fires; a transition + @starting-style
- * can't re-fire on reused nodes. At this scale (~30 text nodes) the remount is free.
+ * Each block glitches in (GlitchText) starting at its stagger slot. The {#each}
+ * is keyed on activeTab so items remount and the keyframes fire again when
+ * switching between Timeline and Work on a first visit.
  */
-.animate-content .stagger-item {
-  animation: content-enter 260ms var(--ease-out) var(--stagger-delay, 0ms) both;
+.stagger-item {
+  --glitch-start: var(--stagger-delay, 0ms);
 }
 
 .timeline-entry {
@@ -82,18 +81,6 @@
   margin-top: 1.15rem;
 }
 
-@keyframes content-enter {
-  from {
-    opacity: 0;
-    transform: translateY(0.45rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (max-width: 560px) {
   .timeline-entry {
     grid-template-columns: 1fr;
@@ -109,14 +96,5 @@
 @media (prefers-reduced-motion: reduce) {
   .entry-link {
     transition: none;
-  }
-  /*
-   * Dropping the animation is safe ONLY because .stagger-item has no base
-   * opacity/transform of its own, so it falls back to opacity:1. Do not add
-   * opacity:0 to the base .stagger-item rule, or reduced-motion users get
-   * invisible content. The from-state lives in the keyframe on purpose.
-   */
-  .animate-content .stagger-item {
-    animation: none;
   }
 }

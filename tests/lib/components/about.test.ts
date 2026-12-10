@@ -16,8 +16,10 @@ test("renders introduction content from the about constant", () => {
 
 test("fills only the employer name with the shared OKLCH brand gradient", () => {
   expect(aboutComponent).toContain('import "$lib/styles/about.css";');
-  expect(aboutComponent).toContain('<span class="role-highlight">{about.role}</span>');
-  expect(aboutComponent).not.toContain('<span class="role-highlight">{about.role}</span>.');
+  expect(aboutComponent).toContain(
+    '<span class="role-highlight"\n\t\t\t\t><GlitchText\n\t\t\t\t\t{animate}\n\t\t\t\t\ttext={about.role}',
+  );
+  expect(aboutComponent).not.toContain("</span\n\t\t\t>.");
   expect(aboutComponent).not.toContain("</a>.");
   expect(aboutStyles).toContain("var(--color-magenta-500)");
   expect(aboutStyles).toContain("var(--color-magenta-600)");
@@ -40,9 +42,12 @@ test("keeps contact links clean and aligned with the surrounding text", () => {
   expect(aboutStyles).not.toContain("text-decoration-line: underline;");
   expect(aboutComponent).toContain('class="social-icon"');
   expect(aboutComponent).toContain('<span class="contact-separator" aria-hidden="true">/</span>');
+  expect(aboutComponent).toContain('<p class="contact-copy" class:glitch-load={animate}>');
   expect(aboutComponent).toContain(
-    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">',
+    'hover\n\t\t\t\t\t\toffset={glitchUnits(about.contactPrefix, "word")}',
   );
+  expect(aboutComponent).toContain('class="glitch-piece glitch-hover"');
+  expect(aboutComponent).toContain('viewBox="0 0 24 24"');
   expect(aboutComponent).toContain("M18.244 2.25h3.308l-7.227 8.26");
   expect(aboutStyles).toContain("width: 0.82em;");
   expect(aboutStyles).toContain("height: 0.82em;");
@@ -61,4 +66,25 @@ test("uses one rounded type system and a readable map-note measure", () => {
   expect(aboutStyles).toContain("font-size: 0.8125rem;");
   expect(aboutStyles).toContain("line-height: 1.55;");
   expect(aboutStyles).toContain("font-size: 1.125rem;");
+});
+
+test("glitches the text under the map in line by line after the map starts", () => {
+  expect(aboutComponent).toContain('<GlitchText {animate} text={about.mapNote} unit="word" />');
+  expect(aboutComponent).toContain("<GlitchText {animate} text={about.heading} />");
+  // Off on revisits: the name panel is only hidden, and un-hiding replays CSS animations.
+  expect(aboutComponent).toContain("let { animate = true }: { animate?: boolean } = $props();");
+  expect(aboutComponent).toContain('offset={glitchUnits(about.rolePrefix, "word")}');
+  for (const [selector, start] of [
+    [".map-note", 200],
+    [".about-copy h2", 228],
+    [".role-copy", 256],
+    [".contact-copy", 284],
+  ]) {
+    expect(aboutStyles).toContain(`${selector} {\n  --glitch-start: ${start}ms;\n}`);
+  }
+});
+
+test("gives both contact links 40px hit areas that never overlap", () => {
+  expect(aboutStyles).toContain("inset: -10.5px -1px -10.5px -2px;");
+  expect(aboutStyles).toContain("inset: -12px -20px -12px -4px;");
 });
