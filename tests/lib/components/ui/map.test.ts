@@ -7,6 +7,9 @@ const mapComponent = await Bun.file(
 const mapStyles = await Bun.file(
   new URL("../../../../src/lib/styles/map.css", import.meta.url),
 ).text();
+const glitchStyles = await Bun.file(
+  new URL("../../../../src/lib/styles/glitch.css", import.meta.url),
+).text();
 const locationHook = await Bun.file(
   new URL("../../../../src/lib/hooks/use-location.ts", import.meta.url),
 ).text();
@@ -24,8 +27,12 @@ test("presents live coordinates in the map badge", () => {
   expect(mapComponent).toContain("style={`--wave-index:${wave.index}`}");
   expect(mapComponent).toContain("{#each locationCells as cell (cell.id)}");
   expect(mapComponent).not.toContain("{#each cells as cell}");
-  expect(mapStyles).toContain("animation: map-wave-enter 250ms");
-  expect(mapStyles).toContain("animation-delay: calc(var(--wave-index) * 30ms);");
+  expect(mapComponent).toContain('import "$lib/styles/glitch.css";');
+  expect(glitchStyles).toContain("animation: map-wave-glitch 280ms steps(1, end) backwards;");
+  expect(glitchStyles).toContain("animation-delay: calc(var(--wave-index) * 30ms);");
+  expect(glitchStyles).toContain("--glitch-hue: calc(var(--wave-index) * 36deg);");
+  // Gated so the reduced-motion map-fade in map.css is not overridden.
+  expect(glitchStyles).toContain("@media (prefers-reduced-motion: no-preference)");
   expect(mapStyles).toContain("animation: location-cell-reveal 220ms");
   expect(mapStyles).not.toContain(".animate .map-cell");
   expect(mapComponent).toContain('class="location-badge"');

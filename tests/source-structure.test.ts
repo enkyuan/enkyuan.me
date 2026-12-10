@@ -27,9 +27,11 @@ test("mirrors source ownership in the test directory", async () => {
     ["src/lib/components/about.svelte", "tests/lib/components/about.test.ts"],
     ["src/lib/components/ui/badge.svelte", "tests/lib/components/ui/badge.test.ts"],
     ["src/lib/components/ui/flags.svelte", "tests/lib/components/ui/flags.test.ts"],
+    ["src/lib/components/ui/glitch-text.svelte", "tests/lib/components/ui/glitch-text.test.ts"],
     ["src/lib/components/ui/map.svelte", "tests/lib/components/ui/map.test.ts"],
     ["src/lib/constants/about.ts", "tests/lib/constants/about.test.ts"],
     ["src/lib/constants/dot-field.ts", "tests/lib/constants/dot-field.test.ts"],
+    ["src/lib/constants/glitch.ts", "tests/lib/constants/glitch.test.ts"],
     ["src/lib/constants/projects.ts", "tests/lib/constants/projects.test.ts"],
     ["src/lib/hooks/use-location.ts", "tests/lib/hooks/use-location.test.ts"],
     ["src/lib/hooks/use-map.ts", "tests/lib/hooks/use-map.test.ts"],
@@ -44,6 +46,7 @@ test("mirrors source ownership in the test directory", async () => {
     "tests/map.test.ts",
     "tests/portfolio-header.test.js",
     "tests/projects.test.ts",
+    "tests/lib/hooks/location-state.test.ts",
   ]) {
     expect(await Bun.file(`${projectRoot}/${retiredSuite}`).exists(), retiredSuite).toBe(false);
   }
@@ -63,6 +66,9 @@ test("does not retain the orphaned link-preview surface", async () => {
     "src/lib/components/ui/link-preview.svelte",
     "src/lib/providers/link-preview.svelte",
     "src/lib/stores/link-preview.svelte",
+    "src/lib/components/ui/link.svelte",
+    "src/lib/constants/socials.ts",
+    "src/lib/styles/map-glitch.css",
   ];
 
   for (const file of removedFiles) {

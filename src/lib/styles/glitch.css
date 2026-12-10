@@ -1,0 +1,196 @@
+/*
+ * Glitch animations, shared by GlitchText and the X icon. Pieces carry
+ * --glitch-hue (palette tokens in colors.css) and --glitch-delay; a block sets
+ * its start with --glitch-start.
+ *
+ * steps(1, end) holds each keyframe until the next, so colours cut instead of
+ * fading. Nothing fills forwards: the settled state is the element's own colour.
+ * -webkit-text-fill-color moves with color so gradient text (background-clip)
+ * shows the flash too.
+ */
+/* GlitchText layout. */
+.glitch-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.glitch-word {
+  white-space: nowrap;
+}
+
+/* The entrance block (glitch.css) needs a box to sit in. */
+.glitch-load .glitch-piece {
+  position: relative;
+}
+
+.glitch-load .glitch-piece::after {
+  content: "";
+  position: absolute;
+  inset: 0.22em -0.03em 0.12em;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrance: `backwards` keeps pieces transparent through their delay. */
+  .glitch-load .glitch-piece {
+    animation: glitch-piece 230ms steps(1, end)
+      calc(var(--glitch-start, 0ms) + var(--glitch-delay, 0ms)) backwards;
+  }
+
+  .glitch-load .glitch-piece::after {
+    animation: glitch-block 230ms steps(1, end)
+      calc(var(--glitch-start, 0ms) + var(--glitch-delay, 0ms)) backwards;
+  }
+}
+
+/*
+ * Hover: while the pointer stays on the link or button, every piece holds a
+ * glitch colour and cuts through the hue wheel without ever showing its own
+ * colour. The math, so it reads as a glitch rather than a strobe or a rainbow
+ * marquee:
+ * - Hue jumps in six hard 60° steps per 720ms cycle (120ms each, hover-speed
+ *   feedback); 300° wraps to 0°, so the loop is seamless.
+ * - Lightness and chroma stay fixed in OKLCH, so only hue changes: no
+ *   luminance flashes, which is what makes flicker uncomfortable.
+ * - Each piece starts at its own hue (--glitch-hue, 11° apart) and its own
+ *   phase (negative delay from its jitter), so neighbours cut at different
+ *   moments instead of shifting in lockstep, and the loop is already running
+ *   on the first frame of the hover.
+ * Pointer-only (touch has no hover); keyboard focus stays instant. A piece that
+ * also entered keeps its entrance first in the list, unchanged, so the browser
+ * keeps that animation instead of replaying it when the hover ends.
+ */
+@property --glitch-spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(a, button):hover .glitch-hover {
+    color: var(--color-glitch);
+    -webkit-text-fill-color: var(--color-glitch);
+    animation: glitch-spin 720ms steps(6, end) calc(var(--glitch-delay, 0ms) * -7) infinite;
+  }
+
+  :is(a, button):hover .glitch-load .glitch-hover,
+  .glitch-load :is(a, button):hover .glitch-hover {
+    animation:
+      glitch-piece 230ms steps(1, end) calc(var(--glitch-start, 0ms) + var(--glitch-delay, 0ms))
+        backwards,
+      glitch-spin 720ms steps(6, end) calc(var(--glitch-delay, 0ms) * -7) infinite;
+  }
+}
+
+@keyframes glitch-spin {
+  to {
+    --glitch-spin: 360deg;
+  }
+}
+
+@keyframes glitch-piece {
+  0% {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  40% {
+    color: var(--color-glitch);
+    -webkit-text-fill-color: var(--color-glitch);
+  }
+
+  70%,
+  to {
+    color: var(--color-glitch-shift);
+    -webkit-text-fill-color: var(--color-glitch-shift);
+  }
+}
+
+@keyframes glitch-block {
+  0% {
+    opacity: 0;
+  }
+
+  1% {
+    opacity: 1;
+    background: var(--color-glitch);
+    translate: 0;
+    scale: 1;
+  }
+
+  15% {
+    background: var(--color-glitch-warm);
+    translate: 28%;
+    scale: 0.5 1;
+  }
+
+  29% {
+    background: var(--color-glitch-cool);
+    translate: -12%;
+    scale: 1 0.3;
+  }
+
+  42%,
+  to {
+    opacity: 0;
+  }
+}
+
+/*
+ * Map entrance: the same glitch as GlitchText. Each land wave cuts through three
+ * hues in hard steps while it jumps sideways by a fraction of a cell, then settles
+ * to silver. CSS-only and keyed off the prerendered --wave-index, so it starts at
+ * first paint and hydration leaves it alone. Reduced motion keeps map-fade
+ * (map.css).
+ */
+.map-land-wave {
+  /* Ten waves walk the hue wheel, so the sweep reads as one rainbow. */
+  --glitch-hue: calc(var(--wave-index) * 36deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate .map-land-wave {
+    animation: map-wave-glitch 280ms steps(1, end) backwards;
+    animation-delay: calc(var(--wave-index) * 30ms);
+  }
+}
+
+@keyframes map-wave-glitch {
+  0% {
+    opacity: 0;
+  }
+
+  1% {
+    opacity: 1;
+    fill: var(--color-glitch);
+    translate: 0;
+  }
+
+  15% {
+    fill: var(--color-glitch-warm);
+    translate: 0.6px 0;
+  }
+
+  29% {
+    opacity: 0.6;
+    fill: var(--color-glitch-cool);
+    translate: -0.3px 0;
+  }
+
+  42% {
+    opacity: 1;
+    fill: var(--color-glitch-shift);
+    translate: 0;
+  }
+
+  70%,
+  to {
+    fill: var(--color-silver);
+  }
+}

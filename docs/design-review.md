@@ -41,3 +41,27 @@ Runtime browser evidence and slow-motion inspection are recorded in the release 
 Actual Safari/Firefox and physical-device gestures are not established by Chromium or unit fixtures.
 
 Mobile refinement: at widths up to 560px the location readout stays at the same safe-area-aware fixed bottom position as loading and error states, keeping its place name and coordinates readable instead of shrinking to the anchor-positioning area. Desktop retains the marker-adjacent callout.
+
+## Glitch entrance and hover
+
+Text that loads in (tab labels, the copy under the map, Timeline and Work entries) and the map's land waves glitch in, based on the per-letter effect on javii.es. Each piece cuts through two hues in hard `steps(1, end)` frames while a coloured block jumps over it. Then it settles to its own colour, with nothing filled forwards. The hanzi name, email and X links loop a hue-stepping glitch while the pointer stays on them. Timing math lives in `src/lib/constants/glitch.ts` and every animation in `src/lib/styles/glitch.css`.
+
+- **Hydration.** All timing is a pure function of the text: no random values, dates or layout reads. The prerendered HTML and the client therefore produce identical markup, and Svelte adopts the server nodes. In a production build, 161 entrance animations started on one frame. 79 were still running when hydration finished, and none were cancelled, restarted or re-rendered.
+- **Once.** The name panel enters on page load only; Timeline and Work enter on first visit. The name panel stays mounted while hidden, and un-hiding replays CSS animations, so its entrance is switched off at the first tab change.
+- **Timing.** Pieces step 1.8ms (letters) or 9ms (words), with up to 30ms of hashed jitter, and a block's sweep is capped at 240ms. Blocks follow the existing 28ms content stagger. The copy under the map starts at 200ms, while the map waves (0–550ms) are still sweeping. The whole load-in ends by about 930ms.
+- **Hover.** Six 60° hue steps per 720ms cycle (120ms per step, within hover-feedback speed). Lightness and chroma are fixed in OKLCH, so there are no luminance flashes. Each piece has its own phase, so neighbours cut at different moments. The element's own colour never shows while hovered.
+
+| Category    | Evidence inspected                         | Result                                                                       |
+| ----------- | ------------------------------------------ | ---------------------------------------------------------------------------- |
+| Animations  | glitch.css, GlitchText, page, about, map   | Entrances run once; reduced motion skips them (map keeps its fade)           |
+| Surfaces    | Contact links, tab buttons                 | 40×40px hit areas; email and X extensions never overlap (9px gap)            |
+| Typography  | Split letters, screen-reader copy          | Full text read once; visible split copy aria-hidden and selectable           |
+| Performance | Animated properties, prerendered HTML size | Colour, opacity and transform only; +12KB HTML (+4%); prose glitches by word |
+
+| Location       | Candidate                                    | Rejected because                                                                           |
+| -------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Hover glitch   | A transition instead of `animation` on hover | A multi-step hue loop cannot be a transition; leaving the link restores colour instantly   |
+| Entry prose    | Split long paragraphs into letters           | About 2,700 animated spans on Work; word pieces keep the look at about a sixth of the cost |
+| Location badge | Glitch the "Finding your spot" title         | TextMorph owns that text; splitting it would fight the morph                               |
+
+Glitch colours flash at L 0.72, C 0.2 and sit outside sRGB at some hues; browsers gamut-map them. Not verified: Safari and Firefox (`@property` needs Safari 16.4+ and Firefox 128+; without it the hover holds one glitch colour), and slow-motion review on physical displays.

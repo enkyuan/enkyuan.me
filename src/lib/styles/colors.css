@@ -27,3 +27,19 @@
   --color-vermilion: oklch(0.671825 0.186467 41.136498);
   --color-indigo-600: oklch(0.468237 0.133217 271.114561);
 }
+
+/*
+ * Glitch colours. Declared on the element that carries --glitch-hue (each
+ * GlitchText piece, each map wave) so the hue resolves per element; the hover
+ * loop turns them by animating --glitch-spin (glitch.css). Fixed L and C, so
+ * only hue moves. At some hues they sit outside sRGB on purpose: browsers
+ * gamut-map them, and on P3 screens they show at full chroma.
+ */
+.glitch-piece,
+.map-land-wave {
+  --glitch-turn: calc(var(--glitch-hue) + var(--glitch-spin, 0deg));
+  --color-glitch: oklch(0.72 0.2 var(--glitch-turn));
+  --color-glitch-warm: oklch(0.78 0.17 calc(var(--glitch-turn) + 40deg));
+  --color-glitch-cool: oklch(0.68 0.22 calc(var(--glitch-turn) - 40deg));
+  --color-glitch-shift: oklch(0.72 0.2 calc(var(--glitch-turn) + 60deg));
+}

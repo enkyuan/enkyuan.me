@@ -26,6 +26,7 @@
 		type MapCell,
 	} from "$lib/hooks/use-map";
 	import "$lib/styles/map.css";
+	import "$lib/styles/glitch.css";
 	import "$lib/styles/location-morph.css";
 
 	let { animate = true } = $props<{ animate?: boolean }>();

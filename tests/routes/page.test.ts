@@ -8,7 +8,9 @@ const entryStyles = await Bun.file(
 
 test("renders the Ndot Hanzi name inline in the header", () => {
   expect(page).not.toContain("HanziName");
-  expect(page).toContain('<span class="hanzi-name" aria-hidden="true">袁恩康</span>');
+  expect(page).toContain(
+    '<span class="hanzi-name" aria-hidden="true"><GlitchText text="袁恩康" animate={false} hover /></span>',
+  );
   expect(page).toContain("Ndot 77 JP Extended Name");
   expect(page).toContain("/fonts/ndot-77-jp-extended/name.woff2");
   expect(page).toContain("font-size: 1.125rem");
@@ -26,12 +28,11 @@ test("uses a deterministic rounded face for the Timeline and Work tabs", () => {
   expect(page).not.toContain("font-family: ui-rounded;");
 });
 
-test("fades the secondary tabs in without flashing on load", () => {
-  expect(page).toContain("animation: secondary-tab-enter 240ms var(--ease-out) 180ms both;");
-  expect(page).toContain(".secondary-tab:nth-child(3)");
-  expect(page).toContain("animation-delay: 250ms;");
-  expect(page).toContain("@keyframes secondary-tab-enter");
-  expect(page).toContain(".secondary-tab {\n\t\t\tanimation: none;");
+test("glitches the secondary tabs in after the name, Work after Timeline", () => {
+  expect(page).toContain("<GlitchText text={tab.label} offset={tabGlitchOffset(index)} />");
+  expect(page).toContain("--glitch-start: 180ms;");
+  expect(page).toContain(".secondary-tab:nth-child(3) {\n\t\t--glitch-start: 250ms;");
+  expect(page).not.toContain("secondary-tab-enter");
 });
 
 test("removes the Connect section without leaving stale route styles", () => {
@@ -53,24 +54,32 @@ test("staggers Timeline and Work content without animating keyboard navigation",
   expect(page).toContain("animateContent = firstVisit");
   expect(page).toContain("function staggerDelay(entryIndex: number, itemIndex: number)");
   expect(page).toContain("Math.min(entryIndex * 55, 180) + itemIndex * 28");
-  expect(entryStyles).toContain(
-    "animation: content-enter 260ms var(--ease-out) var(--stagger-delay, 0ms) both;",
+  expect(entryStyles).toContain("--glitch-start: var(--stagger-delay, 0ms);");
+  expect(entryStyles).not.toContain("content-enter");
+  expect(page).toContain("<GlitchText text={entry.dates} animate={animateContent} />");
+  expect(page).toContain(
+    '<GlitchText text={entry.description} unit="word" animate={animateContent} />',
   );
-  expect(entryStyles).toContain("transform: translateY(0.45rem)");
-  expect(entryStyles).toContain("@media (prefers-reduced-motion: reduce)");
-  expect(entryStyles).toContain("animation: none");
+  // A link continues its sentence's sweep instead of restarting it.
+  expect(page).toContain("offset={textUnits}");
+  expect(page).toContain(
+    'total={textUnits + (linked ? glitchUnits(linked.link_text, "word") : 0)}',
+  );
 });
 
 test("renders the current-location map in the name tab", () => {
   expect(page).toContain('import Map from "$lib/components/ui/map.svelte";');
-  expect(page).toContain("<Map animate={animateMap} />");
+  expect(page).toContain("<Map animate={animateNamePanel} />");
+  expect(page).toContain("animateNamePanel = false;");
   expect(page).toContain('hidden={activeTab !== "name"}');
   expect(page).not.toContain("location-map.svelte");
 });
 
 test("places the introduction directly after the map", () => {
   expect(page).toContain('import About from "$lib/components/about.svelte";');
-  expect(page).toContain("<Map animate={animateMap} />\n\t\t\t<About />");
+  expect(page).toContain(
+    "<Map animate={animateNamePanel} />\n\t\t\t<About animate={animateNamePanel} />",
+  );
 });
 
 test("uses project-specific hover colors without hover underlines", () => {
