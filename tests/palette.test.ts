@@ -56,6 +56,7 @@ test("keeps the authored palette in sRGB and text contrast safe through gradient
     "src/lib/styles/button.css",
     "src/lib/styles/page.css",
     "src/lib/utils/map.ts",
+    "static/favicon/favicon.svg",
   ];
   for (const path of paths) {
     for (const color of colors(await read(path))) {
