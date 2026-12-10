@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "www",
+      "name": "enkyuan.me",
       "dependencies": {
         "@fontsource/geist": "^5.2.6",
         "country-flag-icons": "^1.6.20",
