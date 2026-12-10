@@ -1,1 +1,0 @@
-import{h as l,a as r,e as o}from"./pfx8IosU.js";function c(a,e,t,n,d){var f;l&&r();var i=(f=e.$$slots)==null?void 0:f[t],s=!1;i===!0&&(i=e[t==="default"?"children":t],s=!0),i===void 0||i(a,s?()=>n:n)}function _(a){const e={};a.children&&(e.default=!0);for(const t in a.$$slots)e[t]=!0;return e}o();export{_ as a,c as s};
