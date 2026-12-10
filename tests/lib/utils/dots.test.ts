@@ -5,7 +5,7 @@ import {
   DOT_FIELD_GRID,
   isCircularDotVisible,
   isErrorMarkDot,
-} from "../../../src/lib/constants/dot-field";
+} from "../../../src/lib/utils/dots";
 
 test("uses one symmetric circular dot silhouette for every badge state", () => {
   const rowWidths = DOT_FIELD_DOTS.map(

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { glitchParts, type GlitchUnit } from "$lib/constants/glitch";
+	import { glitchParts, type GlitchUnit } from "$lib/utils/glitch";
 	import "$lib/styles/glitch.css";
 
 	/*

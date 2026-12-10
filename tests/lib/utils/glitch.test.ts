@@ -6,7 +6,7 @@ import {
   glitchJitter,
   glitchParts,
   glitchUnits,
-} from "../../../src/lib/constants/glitch";
+} from "../../../src/lib/utils/glitch";
 
 const pieces = (parts) => parts.flatMap((part) => (part.kind === "word" ? part.pieces : []));
 

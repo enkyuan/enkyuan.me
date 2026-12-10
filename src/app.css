@@ -2,19 +2,28 @@
 @import "@fontsource/geist/400.css";
 @import "@fontsource/geist/500.css";
 @import "@fontsource/geist/600.css";
-@import "@fontsource/geist/700.css";
 @import "./lib/styles/colors.css";
 
 :root {
   --font-body: "Geist", sans-serif;
-  --font-mono: "Geist Mono", "Geist", monospace;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/*
+ * The name tab can fit without scrolling while Timeline and Work can't. Reserve
+ * the gutter on both edges so the centered column doesn't jump sideways when
+ * the scrollbar appears on a tab switch.
+ */
+html {
+  scrollbar-gutter: stable both-edges;
+}
+
 body {
-  min-height: -webkit-fill-available;
-  height: 100vh;
+  min-width: 320px;
+  min-height: 100vh;
   margin: 0;
+  background: var(--color-white);
+  color: var(--color-graphite);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -26,8 +35,9 @@ p {
   font-family: var(--font-body);
 }
 
-pre {
-  font-family: var(--font-mono);
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Minimal scrollbar styles for all browsers */

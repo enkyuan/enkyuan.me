@@ -11,7 +11,7 @@ import {
   WORLD_GRID_COLUMNS,
   WORLD_GRID_ROWS,
   WORLD_PATH_WAVE_COUNT,
-} from "../../../src/lib/hooks/use-map";
+} from "../../../src/lib/utils/map";
 
 test("builds a recognizable world grid with unique cells", () => {
   const cells = createWorldGrid();

@@ -2,24 +2,24 @@
 import { expect, test } from "bun:test";
 
 const mapComponent = await Bun.file(
-  new URL("../../../../src/lib/components/ui/map.svelte", import.meta.url),
+  new URL("../../../src/lib/components/map.svelte", import.meta.url),
 ).text();
 const mapStyles = await Bun.file(
-  new URL("../../../../src/lib/styles/map.css", import.meta.url),
+  new URL("../../../src/lib/styles/map.css", import.meta.url),
 ).text();
 const glitchStyles = await Bun.file(
-  new URL("../../../../src/lib/styles/glitch.css", import.meta.url),
+  new URL("../../../src/lib/styles/glitch.css", import.meta.url),
 ).text();
 const locationHook = await Bun.file(
-  new URL("../../../../src/lib/hooks/use-location.ts", import.meta.url),
+  new URL("../../../src/lib/hooks/location.ts", import.meta.url),
 ).text();
 
 test("presents live coordinates in the map badge", () => {
-  expect(mapComponent).toContain('import { useLocation } from "$lib/hooks/use-location";');
+  expect(mapComponent).toContain('import { useLocation } from "$lib/hooks/location";');
   expect(mapComponent).toContain('import Badge from "$lib/components/ui/badge.svelte";');
   expect(mapComponent).toContain('import Flags from "$lib/components/ui/flags.svelte";');
   expect(mapComponent).toContain('import "$lib/styles/map.css";');
-  expect(mapComponent).toContain('from "$lib/hooks/use-map";');
+  expect(mapComponent).toContain('from "$lib/utils/map";');
   expect(mapComponent).toContain('class="map"');
   expect(mapComponent).toContain("const worldPathWaves = createWorldPathWaves(cells);");
   expect(mapComponent).toContain("{#each worldPathWaves as wave}");

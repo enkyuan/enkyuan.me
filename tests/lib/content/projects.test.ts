@@ -1,6 +1,6 @@
 // @ts-nocheck -- Bun test globals are available at runtime, outside the app's TypeScript config.
 import { expect, test } from "bun:test";
-import { projects } from "../../../src/lib/constants/projects";
+import { projects } from "../../../src/lib/content/projects";
 
 test("lists CV-backed work chronologically without restoring Ato", () => {
   const milo = projects.find((project) => project.name === "Milo");

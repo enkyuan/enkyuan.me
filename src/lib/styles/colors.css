@@ -15,7 +15,6 @@
   --color-cobalt-600: oklch(0.495 0.229 262.398);
   --color-cobalt-500: oklch(0.545 0.244 262.398);
   --color-cobalt-200: oklch(0.745 0.126 262.398);
-  --color-cobalt-100: oklch(0.845 0.074 262.398);
   --color-cobalt-50: oklch(0.945 0.025 262.398);
 
   /* Extra precision preserves the requested brand colors at 8-bit sRGB. */

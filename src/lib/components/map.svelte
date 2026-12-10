@@ -11,8 +11,8 @@
 		DOT_FIELD_STEP,
 		isCircularDotVisible,
 		isErrorMarkDot,
-	} from "$lib/constants/dot-field";
-	import { useLocation } from "$lib/hooks/use-location";
+	} from "$lib/utils/dots";
+	import { useLocation } from "$lib/hooks/location";
 	import {
 		createWorldGrid,
 		createWorldPathWaves,
@@ -24,10 +24,10 @@
 		WORLD_GRID_COLUMNS,
 		WORLD_GRID_ROWS,
 		type MapCell,
-	} from "$lib/hooks/use-map";
+	} from "$lib/utils/map";
 	import "$lib/styles/map.css";
 	import "$lib/styles/glitch.css";
-	import "$lib/styles/location-morph.css";
+	import "$lib/styles/pill.css";
 
 	let { animate = true } = $props<{ animate?: boolean }>();
 
@@ -73,6 +73,10 @@
 				: "Finding your spot on the map…",
 	);
 	const hint = $derived($location.failure?.hint ?? "");
+	// Status icons swap with a short blur, skipped for reduced motion and keyboard retries.
+	const iconMotion = $derived(animate && !reducedMotion && !keyboardRetry);
+	const iconIn = $derived({ duration: iconMotion ? 180 : 0, amount: 4 });
+	const iconOut = $derived({ duration: iconMotion ? 120 : 0, amount: 4 });
 
 	function morphText(node: HTMLElement, text: string) {
 		let clear: Animation | undefined;
@@ -194,12 +198,11 @@
 					title={canRetryLocation ? "Try again" : undefined}
 				>
 					<div class="pill-state">
-<span class="pill-icon-frame">						{#if $location.state === "located" && $location.latitude !== undefined && $location.longitude !== undefined}
+						<span class="pill-icon-frame">
+							{#if hasLocatedPosition}
 								<Flags countryCode={$location.countryCode} />
-						{:else if $location.state === "error"}
-								<span class="error-field"
- in:blur={{ duration: animate && !reducedMotion && !keyboardRetry ? 180 : 0, amount: 4 }}
- out:blur={{ duration: animate && !reducedMotion && !keyboardRetry ? 120 : 0, amount: 4 }} aria-hidden="true">
+							{:else if $location.state === "error"}
+								<span class="error-field" in:blur={iconIn} out:blur={iconOut} aria-hidden="true">
 									<svg viewBox="0 0 34 34" focusable="false">
 										{#each DOT_FIELD_DOTS as row}
 											{#each DOT_FIELD_DOTS as column}
@@ -213,12 +216,10 @@
 												{/if}
 											{/each}
 										{/each}
-										</svg>
-									</span>
-						{:else}
-								<span class="loading-field"
- in:blur={{ duration: animate && !reducedMotion && !keyboardRetry ? 180 : 0, amount: 4 }}
- out:blur={{ duration: animate && !reducedMotion && !keyboardRetry ? 120 : 0, amount: 4 }} aria-hidden="true">
+									</svg>
+								</span>
+							{:else}
+								<span class="loading-field" in:blur={iconIn} out:blur={iconOut} aria-hidden="true">
 									<svg viewBox="0 0 34 34" focusable="false">
 										{#each DOT_FIELD_DOTS as row}
 											{#each DOT_FIELD_DOTS as column}
@@ -234,8 +235,8 @@
 										{/each}
 									</svg>
 								</span>
-
-						{/if}</span>
+							{/if}
+						</span>
 						<div class="pill-copy">
 							<h1 id="location-title"><span use:morphText={title}>Finding your spot on the map…</span></h1>
 							<p class="state-hint" class:empty={!hint}><span use:morphText={hint}></span></p>
@@ -251,9 +252,9 @@
 						type="button"
 						aria-label="Dismiss location error"
 						onclick={(event) => {
-						event.stopPropagation();
-						dismissed = true;
-					}}
+							event.stopPropagation();
+							dismissed = true;
+						}}
 					>
 						<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
 							<path d="m4 4 8 8M12 4l-8 8" />

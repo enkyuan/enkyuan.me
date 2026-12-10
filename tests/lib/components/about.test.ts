@@ -9,7 +9,7 @@ const aboutStyles = await Bun.file(
 ).text();
 
 test("renders introduction content from the about constant", () => {
-  expect(aboutComponent).toContain('import { about } from "$lib/constants/about";');
+  expect(aboutComponent).toContain('import { about } from "$lib/content/about";');
   expect(aboutComponent).toContain('aria-label="Email Enkang"');
   expect(aboutComponent).toContain('aria-label="Enkang on X"');
 });
