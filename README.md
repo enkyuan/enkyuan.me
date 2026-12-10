@@ -33,4 +33,19 @@ One-time setup, in this order:
 
 Bun is pinned to the same version in `package.json` (`packageManager`) and the CircleCI executor (`BUN_VERSION`). `tests/ci.test.ts` fails if they drift apart.
 
-Design notes: [palette and contrast](docs/palette.md), [interface and motion review](docs/design-review.md).
+## Structure
+
+```
+src/routes/            pages: +page (home tabs), +error, +layout
+src/lib/components/    page sections (about, map); ui/ holds primitives (badge, button, flags, glitch)
+src/lib/content/       site copy: about, experiences, projects
+src/lib/hooks/         Svelte lifecycle hooks (location)
+src/lib/utils/         pure logic and data (digits, dots, geocoding, glitch, map)
+src/lib/actions/       Svelte actions (squircle)
+src/lib/styles/        one stylesheet per owner, named after it; colors.css holds every color
+tests/                 mirrors src/
+```
+
+Files under `src/lib` are named with one lowercase word, and no `.svelte` file has a `<style>` block (`tests/structure.test.ts` enforces both).
+
+Design notes: [palette and contrast](docs/palette.md), [project copy sources](docs/sources.md).

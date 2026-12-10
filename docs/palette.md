@@ -65,4 +65,6 @@ Every changed authored color is listed below, including alpha variants.
 
 ## Current token names
 
-The table above documents the original reference-palette migration. [The hue-named token migration](color-tokens.md) records the current shared definitions, crimson error accent, vermilion link hover, and complete Before/After mapping.
+The table above documents the original reference-palette migration. `src/lib/styles/colors.css` is now the single authored color source, imported by `src/app.css`; no other file defines a literal color.
+
+Cobalt identifies the constant 262.398-degree blue ramp; magenta names the preserved T-Mobile shimmer; crimson identifies red accents; vermilion names the orange hover accent; indigo names the Kaze blue-violet hover accent. White, black, charcoal, graphite, gray, silver, platinum, and snow identify achromatic neutrals. Components assign roles through variables such as `--surface-fill`, and opacity uses transparent OKLab mixes of the same primitives. The bundled national flags remain upstream assets; their internal colors are not palette values.

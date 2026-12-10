@@ -1,8 +1,85 @@
-// @ts-nocheck -- Browser API fixtures are supplied to Bun outside the app TypeScript config.
+// @ts-nocheck -- Bun test globals are available at runtime, outside the app's TypeScript config.
 import { expect, test } from "bun:test";
 import { get } from "svelte/store";
-import { useLocation } from "../../../src/lib/hooks/use-location";
-import { createWorldGrid } from "../../../src/lib/hooks/use-map";
+import {
+  describeGeolocationError,
+  GEOLOCATION_OPTIONS,
+  requestCurrentPosition,
+  useLocation,
+} from "../../../src/lib/hooks/location";
+import { createWorldGrid } from "../../../src/lib/utils/map";
+
+const locationHook = await Bun.file(
+  new URL("../../../src/lib/hooks/location.ts", import.meta.url),
+).text();
+const appHtml = await Bun.file(new URL("../../../src/app.html", import.meta.url)).text();
+
+test("connects the visiting browser's live coordinates to the map", () => {
+  expect(locationHook).toContain("export function useLocation(");
+  expect(locationHook).toContain("const location = writable<Location>(");
+  expect(locationHook).not.toContain("$state");
+  expect(locationHook).toContain("onMount(() => {");
+  expect(locationHook).toContain("void locate();");
+  expect(locationHook).toContain("requestCurrentPosition(navigator.geolocation)");
+  expect(locationHook).toContain("const latitude = position.coords.latitude;");
+  expect(locationHook).toContain("const longitude = position.coords.longitude;");
+  expect(locationHook).toContain("reverseGeocode(latitude, longitude)");
+  expect(locationHook).toContain(
+    "findLocationCluster(cells, latitude, longitude, { precisionFactor })",
+  );
+  expect(locationHook).toContain("createLocationGradient(cells, cluster)");
+  expect(appHtml).toContain("connect-src 'self' https://corsproxy.io https://geocode.arcgis.com;");
+  expect(locationHook).not.toContain("localStorage");
+  expect(locationHook).not.toContain("sessionStorage");
+});
+
+test("classifies browser geolocation failures by retryability", () => {
+  expect(describeGeolocationError({ code: 1 })).toMatchObject({
+    kind: "permission-denied",
+    retryable: true,
+    hint: "Allow access in settings, then tap to retry",
+  });
+  expect(describeGeolocationError({ code: 2 })).toMatchObject({
+    kind: "position-unavailable",
+    retryable: true,
+  });
+  expect(describeGeolocationError({ code: 3 })).toMatchObject({
+    kind: "timeout",
+    retryable: true,
+  });
+  expect(GEOLOCATION_OPTIONS).toEqual({
+    enableHighAccuracy: false,
+    maximumAge: 300_000,
+    timeout: 10_000,
+  });
+});
+
+test("allows a transient geolocation failure to succeed on retry", async () => {
+  const position = {
+    coords: { latitude: 33.102, longitude: -96.817 },
+    timestamp: Date.now(),
+  };
+  let attempts = 0;
+  const geolocation = {
+    getCurrentPosition(success, failure, options) {
+      expect(options).toEqual(GEOLOCATION_OPTIONS);
+      attempts += 1;
+      if (attempts === 1) {
+        failure({ code: 2 });
+        return;
+      }
+      success(position);
+    },
+  };
+
+  const firstResult = await requestCurrentPosition(geolocation).then(
+    () => undefined,
+    (error) => error,
+  );
+  expect(firstResult).toMatchObject({ code: 2 });
+  expect(await requestCurrentPosition(geolocation)).toBe(position);
+  expect(attempts).toBe(2);
+});
 
 // Value: protects=location state survives provider and animation failures and serializes retries;
 // fails_when=coordinates disappear on geocoder failure or an optional animation reports GPS failure;

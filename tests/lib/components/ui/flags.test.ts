@@ -4,6 +4,9 @@ import { expect, test } from "bun:test";
 const flagsComponent = await Bun.file(
   new URL("../../../../src/lib/components/ui/flags.svelte", import.meta.url),
 ).text();
+const flagsStyles = await Bun.file(
+  new URL("../../../../src/lib/styles/flags.css", import.meta.url),
+).text();
 
 test("selects any country flag through one compact component API", () => {
   expect(flagsComponent).toContain("countryCode: string; size?: number");
@@ -16,10 +19,10 @@ test("selects any country flag through one compact component API", () => {
 test("forms the US flag from the shared circular dot field", () => {
   expect(flagsComponent).toContain("isCircularDotVisible(row, column)");
   expect(flagsComponent).toContain("r={DOT_FIELD_RADIUS}");
-  expect(flagsComponent).toContain("mask-image: var(--flag-mask)");
+  expect(flagsStyles).toContain("mask-image: var(--flag-mask)");
   expect(flagsComponent).not.toContain("foreignObject");
-  expect(flagsComponent).not.toContain("border-radius: 50%");
-  expect(flagsComponent).not.toContain("overflow: hidden");
+  expect(flagsStyles).not.toContain("border-radius: 50%");
+  expect(flagsStyles).not.toContain("overflow: hidden");
   expect(flagsComponent).not.toContain("clipPath");
   expect(flagsComponent).not.toContain("<rect");
   expect(flagsComponent).not.toContain("<path");

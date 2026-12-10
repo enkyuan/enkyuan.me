@@ -2,7 +2,7 @@
 import { expect, test } from "bun:test";
 
 const component = await Bun.file(
-  new URL("../../../../src/lib/components/ui/glitch-text.svelte", import.meta.url),
+  new URL("../../../../src/lib/components/ui/glitch.svelte", import.meta.url),
 ).text();
 const styles = await Bun.file(
   new URL("../../../../src/lib/styles/glitch.css", import.meta.url),

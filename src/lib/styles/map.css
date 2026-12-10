@@ -1,7 +1,7 @@
 .map {
   position: relative;
   isolation: isolate;
-  padding-top: clamp(2.75rem, 7vh, 4.25rem);
+  padding-top: var(--panel-start, clamp(2.75rem, 7vh, 4.25rem));
   padding-bottom: clamp(2.75rem, 6vh, 3.5rem);
 }
 
@@ -309,7 +309,6 @@
 
 @media (max-width: 560px) {
   .map {
-    padding-top: 2.5rem;
     padding-bottom: 3rem;
   }
 

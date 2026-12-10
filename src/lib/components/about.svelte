@@ -4,9 +4,9 @@
 	 * about.css). Prose sweeps by word, short labels by letter; a highlight or
 	 * link continues its line's sweep via `offset`.
 	 */
-	import GlitchText from "$lib/components/ui/glitch-text.svelte";
-	import { about } from "$lib/constants/about";
-	import { glitchUnits } from "$lib/constants/glitch";
+	import GlitchText from "$lib/components/ui/glitch.svelte";
+	import { about } from "$lib/content/about";
+	import { glitchUnits } from "$lib/utils/glitch";
 	import "$lib/styles/about.css";
 
 	let { animate = true }: { animate?: boolean } = $props();

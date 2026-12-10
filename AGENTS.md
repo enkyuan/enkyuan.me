@@ -6,6 +6,7 @@
 
 - The About section includes email and X contact links; the page has no separate Connect section or live clock.
 - Portfolio presentation should avoid arrow/link icon embellishments, and the works list should exclude the Ato project.
+- Files under `src/lib` use one lowercase word (`flags.svelte`, `flags.css`, `utils/map.ts`); component CSS lives in `src/lib/styles/<owner>.css`, never in `<style>` blocks. See README "Structure".
 
 ## Testing
 

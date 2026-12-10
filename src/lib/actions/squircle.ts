@@ -1,5 +1,5 @@
 import { getSvgPath } from "figma-squircle";
-import "../styles/squircle.css";
+import "$lib/styles/squircle.css";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const RING_OFFSET = 3;

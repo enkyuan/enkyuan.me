@@ -46,14 +46,16 @@ test("keeps the authored palette in sRGB and text contrast safe through gradient
   const paths = [
     "src/lib/styles/colors.css",
     "src/app.css",
-    "src/routes/+error.svelte",
-    "src/routes/+page.svelte",
+    "src/lib/styles/page.css",
+    "src/lib/styles/error.css",
+    "src/lib/styles/flags.css",
+    "src/lib/styles/pill.css",
     "src/lib/styles/about.css",
     "src/lib/styles/badge.css",
     "src/lib/styles/map.css",
     "src/lib/styles/button.css",
-    "src/lib/styles/entries.css",
-    "src/lib/hooks/use-map.ts",
+    "src/lib/styles/page.css",
+    "src/lib/utils/map.ts",
   ];
   for (const path of paths) {
     for (const color of colors(await read(path))) {
@@ -66,7 +68,7 @@ test("keeps the authored palette in sRGB and text contrast safe through gradient
   }
   const about = await read("src/lib/styles/about.css");
   const badge = await read("src/lib/styles/badge.css");
-  const page = await read("src/routes/+page.svelte");
+  const app = await read("src/app.css");
   const white = [1, 0, 0];
   const stops = ["--color-magenta-700", "--color-magenta-600", "--color-magenta-500"].map(
     (name) => {
@@ -88,7 +90,7 @@ test("keeps the authored palette in sRGB and text contrast safe through gradient
   expect(
     contrast(declaration(badge, "color"), declaration(badge, "--surface-fill")),
   ).toBeGreaterThanOrEqual(4.5);
-  expect(contrast(declaration(page, "color"), white)).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(declaration(app, "color"), white)).toBeGreaterThanOrEqual(4.5);
 });
 
 test("resolves every authored hue token and keeps literals in the shared palette", async () => {

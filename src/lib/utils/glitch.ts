@@ -1,5 +1,5 @@
 /*
- * Timing for the glitch entrance (see glitch-text.svelte). Everything here is a
+ * Timing for the glitch entrance (see components/ui/glitch.svelte). Everything here is a
  * pure function of the text, so the prerendered HTML and the hydrating client
  * produce identical markup: Svelte adopts the server nodes instead of
  * re-rendering them, and the CSS animations that started at first paint keep
@@ -8,16 +8,16 @@
 export type GlitchUnit = "letter" | "word";
 
 /** Delay between consecutive units: letters sweep fast, words a little slower. */
-export const GLITCH_STEP_MS: Record<GlitchUnit, number> = { letter: 1.8, word: 9 };
+const GLITCH_STEP_MS: Record<GlitchUnit, number> = { letter: 1.8, word: 9 };
 /** Long paragraphs compress their step so no block sweeps for longer than this. */
 export const GLITCH_MAX_SWEEP_MS = 240;
 /** Per-unit randomness, so a line flickers instead of wiping left to right. */
 export const GLITCH_JITTER_MS = 30;
 /** Hue walk per unit; 11° gives a full rainbow every ~33 units. */
-export const GLITCH_HUE_STEP = 11;
+const GLITCH_HUE_STEP = 11;
 
-export type GlitchPiece = { text: string; delay: number; hue: number };
-export type GlitchPart = { kind: "space"; text: string } | { kind: "word"; pieces: GlitchPiece[] };
+type GlitchPiece = { text: string; delay: number; hue: number };
+type GlitchPart = { kind: "space"; text: string } | { kind: "word"; pieces: GlitchPiece[] };
 
 /** Golden-ratio multiplicative hash: a stable 0–1 value per index. */
 export function glitchJitter(index: number) {

@@ -1,14 +1,12 @@
 import { onMount, tick } from "svelte";
 import { get, writable } from "svelte/store";
-import { createLocationGradient, findLocationCluster, type MapCell } from "$lib/hooks/use-map";
-
 import {
   formatGeocodedCountryCode,
   formatGeocodedPlace,
   reverseGeocode,
   type ReverseGeocodeResult,
-} from "./geocoding";
-export { formatGeocodedCountryCode, formatGeocodedPlace, reverseGeocode } from "./geocoding";
+} from "$lib/utils/geocoding";
+import { createLocationGradient, findLocationCluster, type MapCell } from "$lib/utils/map";
 
 type LocationState = "locating" | "located" | "error";
 type LocationFailureKind =
@@ -18,7 +16,7 @@ type LocationFailureKind =
   | "unsupported"
   | "geocoding";
 
-export type LocationFailure = {
+type LocationFailure = {
   kind: LocationFailureKind;
   title: string;
   hint: string;
