@@ -11,6 +11,7 @@ DEFAULT_KOMI = 7
 
 
 def opponent(color: Color) -> Color:
+    """The other colour."""
     return "white" if color == "black" else "black"
 
 
@@ -20,6 +21,7 @@ def board_key(board: Board) -> str:
 
 
 def new_game(size: int = DEFAULT_SIZE, komi: float = DEFAULT_KOMI) -> GameState:
+    """An empty board with Black to play. Raises ValueError for a size outside 5 to 19."""
     if not isinstance(size, int) or isinstance(size, bool) or size < 5 or size > 19:
         raise ValueError(f"Board size must be an integer from 5 to 19, got {size!r}")
     board: Board = (None,) * (size * size)
@@ -37,6 +39,7 @@ def new_game(size: int = DEFAULT_SIZE, komi: float = DEFAULT_KOMI) -> GameState:
 
 
 def is_over(state: GameState) -> bool:
+    """True once both players have passed in a row."""
     return state.passes_consecutive >= 2
 
 
@@ -127,6 +130,7 @@ def play(state: GameState, index: int) -> PlayResult:
 
 
 def pass_turn(state: GameState) -> GameState:
+    """The state after the player to move passes. A finished game is returned unchanged."""
     if is_over(state):
         return state
     return replace(
@@ -139,6 +143,7 @@ def pass_turn(state: GameState) -> GameState:
 
 
 def apply_move(state: GameState, move: Move) -> PlayResult:
+    """Plays a stone or a pass. Stones go through play(), which decides legality."""
     if isinstance(move, Pass):
         if is_over(state):
             return Illegal("game-over")

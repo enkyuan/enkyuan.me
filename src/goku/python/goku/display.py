@@ -38,6 +38,7 @@ def render_board(state: GameState) -> str:
 
 
 def render_status(state: GameState) -> str:
+    """Whose turn it is, captures, area score and the win estimate, or the result once the game is over."""
     score = area_score(state.board, state.size, state.komi)
     value = evaluate(state)
     black, white = state.captures
@@ -60,6 +61,7 @@ def render_status(state: GameState) -> str:
 
 
 def rollout_rows(records: Iterable[GameRecord]) -> list[list[str]]:
+    """A header row and one row per game (seed, moves, winner, margin), for the table and the CSV."""
     rows = [["seed", "moves", "winner", "margin"]]
     for record in records:
         rows.append([str(record.seed), str(record.final.move_number), record.winner, f"{record.margin:g}"])

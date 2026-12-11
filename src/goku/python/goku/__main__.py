@@ -1,3 +1,50 @@
+# ===================================================================
+# ENGR 13000 Fall 26
+#
+# Problem Description: Goku is a 9x9 Go player. This program lets a
+#   person play Go against it, watch it play itself, replay a game from
+#   a file of moves, and run batches of seeded self-play games
+#   ("rollouts") whose results are tabulated and saved to a CSV file.
+#   Goku scores every legal move (captures, liberties, atari, centre
+#   distance) and samples one with a softmax; games are scored by area
+#   with komi 7, positional superko and no suicide.
+#
+# Assignment Information
+#   Assignment:     Project 4: Individual Project
+#   Author:         [NAME], [LOGIN]@purdue.edu
+#   Section:        002
+#   Team ID:        Team-[TEAM]
+#
+#   Contributor:    Claude (Anthropic), an AI assistant. It wrote most
+#                   of the code and the tests from my design and review.
+#                   See the AI Attribution Statement in the report.
+#   My contributor(s) helped me:
+#     [ ] understand the assignment expectations without
+#         telling me how they will approach it.
+#     [ ] understand different ways to think about a solution
+#         without helping me plan my solution.
+#     [ ] think through the meaning of a specific error or
+#         bug present in my code without looking at my code.
+#   Note that if you helped somebody else with their code, you
+#   have to list that person as a contributor here as well.
+#
+# Files (functions in separate files from this main program):
+#   rules.py     new_game, play, pass_turn, apply_move, group_at, neighbors
+#   scoring.py   area_score
+#   player.py    score_candidates, choose_move, evaluate, is_own_eye
+#   selfplay.py  self_play, rollouts, is_rollout_count
+#   display.py   render_board, render_status, rollout_rows, render_table
+#   coords.py    to_label, from_label
+#   rng.py       seeded_rng
+#   model.py     the data types (GameState, Play, Pass, Legal, Illegal)
+#
+# ACADEMIC INTEGRITY STATEMENT
+# I have not used source code obtained from any other unauthorized
+# source, either modified or unmodified.  Neither have I provided
+# access to my code to another. The project I am submitting
+# is my own original work.
+# ===================================================================
+
 """Goku in the command window: `uv run goku <command>`, or `python -m goku <command>`.
 
 goku watch [--seed N]                     Goku plays itself, one board per move.
@@ -47,6 +94,7 @@ def parse_move(text: str, size: int) -> Move | None:
 
 
 def describe(state: GameState, move: Move) -> str:
+    """One line saying who moved and where, for example: Black played E5."""
     who = state.to_play.capitalize()
     if isinstance(move, Play):
         return f"{who} played {to_label(move.index, state.size)}."
@@ -54,6 +102,7 @@ def describe(state: GameState, move: Move) -> str:
 
 
 def show(state: GameState, out: TextIO) -> None:
+    """Prints the board and its status lines to `out`."""
     print(render_board(state), file=out)
     print(render_status(state), file=out)
     print(file=out)
@@ -124,6 +173,7 @@ def replay(lines: Iterable[str], out: TextIO) -> GameState:
 
 
 def run_rollouts(count: int, seed: int, csv_path: str | None, out: TextIO) -> None:
+    """Plays `count` seeded self-play games, prints a table and summary, and writes a CSV if asked."""
     records = rollouts(count, seed)
     rows = rollout_rows(records)
     print(render_table(rows), file=out)
@@ -139,6 +189,7 @@ def run_rollouts(count: int, seed: int, csv_path: str | None, out: TextIO) -> No
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Parses and checks the command line, runs the command, and returns the exit code (0, 1 or 2)."""
     parser = argparse.ArgumentParser(prog="goku", description="Goku, a 9x9 Go player.")
     commands = parser.add_subparsers(dest="command", required=True)
     w = commands.add_parser("watch", help="Goku plays itself, one board per move.")
