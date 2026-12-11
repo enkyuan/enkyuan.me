@@ -1,19 +1,20 @@
 # ===================================================================
 # ENGR 13000 Fall 26
 #
-# Problem Description: Goku is a 9x9 Go player. This program lets a
-#   person play Go against it, watch it play itself, replay a game from
-#   a file of moves, and run batches of seeded self-play games
-#   ("rollouts") whose results are tabulated and saved to a CSV file.
-#   Goku scores every legal move (captures, liberties, atari, centre
-#   distance) and samples one with a softmax; games are scored by area
-#   with komi 7, positional superko and no suicide.
+# Problem Description: Goku teaches people to play Go. You play
+#   against it on a 9x9 board, and when a move breaks a rule it says
+#   which rule and lets you try again. It can also replay a game from
+#   a file of moves, watch itself play, and run batches of seeded
+#   self-play games ("rollouts") whose results are saved to a CSV
+#   file. Goku rates every legal move (captures, liberties, atari,
+#   distance from the centre) and picks one with a softmax. Games are
+#   scored by area with komi 7, positional superko and no suicide.
 #
 # Assignment Information
 #   Assignment:     Project 4: Individual Project
-#   Author:         [NAME], [LOGIN]@purdue.edu
+#   Author:         Enkang Yuan, yuan409@purdue.edu
 #   Section:        002
-#   Team ID:        Team-[TEAM]
+#   Team ID:        Team-16
 #
 #   Contributor:    Claude (Anthropic), an AI assistant. It wrote most
 #                   of the code and the tests from my design and review.
