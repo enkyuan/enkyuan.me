@@ -2,12 +2,14 @@
 import { expect, test } from "bun:test";
 
 const projectRoot = new URL("..", import.meta.url).pathname;
+/** Goku (src/goku) is a separate app with its own checks (src/goku/AGENTS.md). */
+const site = (file: string) => !file.startsWith("src/goku/");
 const sourceFiles = [
-  ...new Bun.Glob("src/**/*.{css,svelte,ts}").scanSync({ cwd: projectRoot }),
+  ...[...new Bun.Glob("src/**/*.{css,svelte,ts}").scanSync({ cwd: projectRoot })].filter(site),
   ...new Bun.Glob("tests/**/*.{js,ts}").scanSync({ cwd: projectRoot }),
 ];
 const authoredColorFiles = [
-  ...new Bun.Glob("src/**/*.{css,html,svelte,ts}").scanSync({ cwd: projectRoot }),
+  ...[...new Bun.Glob("src/**/*.{css,html,svelte,ts}").scanSync({ cwd: projectRoot })].filter(site),
   "static/favicon/favicon.svg",
   "static/favicon/site.webmanifest",
 ];
@@ -30,6 +32,7 @@ test("mirrors source ownership in the test directory", async () => {
     ["src/lib/components/ui/badge.svelte", "tests/lib/components/ui/badge.test.ts"],
     ["src/lib/components/ui/flags.svelte", "tests/lib/components/ui/flags.test.ts"],
     ["src/lib/components/ui/glitch.svelte", "tests/lib/components/ui/glitch.test.ts"],
+    ["src/lib/components/ui/goban.svelte", "tests/lib/components/ui/goban.test.ts"],
     ["src/lib/content/about.ts", "tests/lib/content/about.test.ts"],
     ["src/lib/content/projects.ts", "tests/lib/content/projects.test.ts"],
     ["src/lib/hooks/location.ts", "tests/lib/hooks/location.test.ts"],
@@ -52,7 +55,9 @@ test("names library files with one lowercase word", () => {
 });
 
 test("keeps every stylesheet in src/lib/styles, imported by its owner", async () => {
-  for (const file of new Bun.Glob("src/**/*.svelte").scanSync({ cwd: projectRoot })) {
+  for (const file of [...new Bun.Glob("src/**/*.svelte").scanSync({ cwd: projectRoot })].filter(
+    site,
+  )) {
     const contents = await Bun.file(`${projectRoot}/${file}`).text();
     expect(contents, file).not.toContain("<style");
   }
@@ -68,6 +73,7 @@ test("keeps every stylesheet in src/lib/styles, imported by its owner", async ()
     ["src/lib/components/ui/button.svelte", "button"],
     ["src/lib/components/ui/flags.svelte", "flags"],
     ["src/lib/components/ui/glitch.svelte", "glitch"],
+    ["src/lib/components/ui/goban.svelte", "goban"],
   ] as const;
 
   for (const [file, stylesheet] of styleOwners) {

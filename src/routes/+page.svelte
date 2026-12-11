@@ -2,6 +2,7 @@
 	import { tick } from "svelte";
 	import About from "$lib/components/about.svelte";
 	import Map from "$lib/components/map.svelte";
+	import Goban from "$lib/components/ui/goban.svelte";
 	import GlitchText from "$lib/components/ui/glitch.svelte";
 	import { experiences } from "$lib/content/experiences";
 	import { projects } from "$lib/content/projects";
@@ -143,6 +144,7 @@
 								{:else}
 									<GlitchText text={entry.title} animate={animateContent} />
 								{/if}
+								{#if "icon" in entry && entry.icon === "goban"}<Goban />{/if}
 							</h2>
 							{#if entry.description}
 								<p

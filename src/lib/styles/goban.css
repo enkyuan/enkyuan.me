@@ -1,0 +1,49 @@
+/*
+ * Goku's live board beside its Work title. A 24px target (WCAG 2.5.8) around an
+ * 18px board, sitting on the title's line.
+ */
+.goban {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-inline-start: 0.35rem;
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+  background: none;
+  vertical-align: -6px;
+}
+
+button.goban {
+  cursor: pointer;
+}
+
+button.goban:focus-visible {
+  outline: 2px solid var(--color-cobalt-500);
+  outline-offset: 1px;
+}
+
+.goban svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+button.goban[aria-pressed="true"] svg {
+  opacity: 0.55;
+}
+
+.goban-wood {
+  fill: var(--color-wood);
+}
+
+.goban-black {
+  fill: var(--color-stone-black);
+}
+
+.goban-white {
+  fill: var(--color-stone-white);
+  stroke: var(--color-stone-edge);
+  stroke-width: 0.12;
+}

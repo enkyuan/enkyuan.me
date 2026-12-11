@@ -16,6 +16,15 @@ const config = {
     paths: {
       base: "",
     },
+    // Goku (src/goku) is its own Vite app with its own checks. The site imports only its engine.
+    alias: {
+      $goku: "src/goku/src/lib",
+    },
+    typescript: {
+      config: (config) => {
+        config.exclude.push("../src/goku/**");
+      },
+    },
   },
 };
 

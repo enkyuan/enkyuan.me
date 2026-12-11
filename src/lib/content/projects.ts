@@ -36,6 +36,26 @@ export const projects = [
     ],
   },
   {
+    name: "Goku",
+    dates: "2026",
+    href: "https://goku.enkyuan.me/",
+    // The Work title shows Goku's live board beside it (ui/goban.svelte).
+    icon: "goban",
+    description:
+      "A 9×9 Go player that runs in the browser: watch it play itself, or take Black against it.",
+    achievements: [
+      {
+        text: "Wrote the rules engine in plain TypeScript, with captures, suicide, positional superko, and area scoring with komi.",
+      },
+      {
+        text: "Built a player that scores every legal move by captures, liberties, and eyes, then samples one, so self-play games diverge while seeded rollouts replay exactly.",
+      },
+      {
+        text: "Built the interface with React, StyleX, and Base UI, and reviewed it against WCAG 2.2 for keyboard play, focus, contrast, and reduced motion.",
+      },
+    ],
+  },
+  {
     name: "Flux",
     dates: "2026",
     description:

@@ -97,6 +97,8 @@ test("keeps the authored palette in sRGB and text contrast safe through gradient
 test("resolves every authored hue token and keeps literals in the shared palette", async () => {
   const declared = new Set([...palette.matchAll(/(--color-[\w-]+):/g)].map((match) => match[1]));
   for (const path of new Bun.Glob("src/**/*.{css,svelte,ts}").scanSync({ cwd: root.pathname })) {
+    // Goku (src/goku) is a separate app with its own palette (src/goku/src/theme/colors.stylex.ts).
+    if (path.startsWith("src/goku/")) continue;
     const source = await read(path);
     if (path !== "src/lib/styles/colors.css") expect(source, path).not.toContain("oklch(");
     for (const match of source.matchAll(/var\((--color-[\w-]+)\)/g)) {
