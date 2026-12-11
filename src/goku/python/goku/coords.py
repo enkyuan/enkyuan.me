@@ -14,6 +14,11 @@ def to_label(index: int, size: int) -> str:
     return f"{COLUMNS[col]}{size - row}"
 
 
+def looks_like_label(label: str) -> bool:
+    """True for text written like a point, such as "K5" or "E10", whether or not it is on the board."""
+    return _LABEL.match(label.strip()) is not None
+
+
 def from_label(label: str, size: int) -> int | None:
     """ "F2" to index, or None if the label is not a point on this board."""
     match = _LABEL.match(label.strip())

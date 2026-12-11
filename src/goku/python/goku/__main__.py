@@ -6,9 +6,11 @@
 #   which rule and lets you try again. It can also replay a game from
 #   a file of moves, watch itself play, and run batches of seeded
 #   self-play games ("rollouts") whose results are saved to a CSV
-#   file. Goku rates every legal move (captures, liberties, atari,
-#   distance from the centre) and picks one with a softmax. Games are
-#   scored by area with komi 7, positional superko and no suicide.
+#   file. Goku rates each legal move that doesn't fill its own eye
+#   (captures, liberties, atari, distance from the centre) and picks
+#   one with a softmax. It passes when every move rates below -2.
+#   Games are scored by area with komi 7, positional superko and no
+#   suicide.
 #
 # Assignment Information
 #   Assignment:     Project 4: Individual Project
@@ -65,7 +67,7 @@ import time
 from collections.abc import Iterable
 from typing import TextIO
 
-from .coords import from_label, to_label
+from .coords import from_label, looks_like_label, to_label
 from .display import render_board, render_status, render_table, rollout_rows
 from .model import PASS, GameState, Illegal, Move, Play
 from .player import choose_move
@@ -141,7 +143,10 @@ def play(seed: int, read: TextIO, out: TextIO) -> GameState:
                 break
             move = parse_move(line, state.size)
             if move is None:
-                print(f"{line.strip()!r} is not a move. Type a point such as E5, or pass.", file=out)
+                if looks_like_label(line):
+                    print(ILLEGAL["out-of-range"], file=out)
+                else:
+                    print(f"{line.strip()!r} is not a move. Type a point such as E5, or pass.", file=out)
                 continue
         else:
             move = choose_move(state, rng)
@@ -164,6 +169,8 @@ def replay(lines: Iterable[str], out: TextIO) -> GameState:
             continue
         move = parse_move(text, state.size)
         if move is None:
+            if looks_like_label(text):
+                raise ValueError(f"Line {number}: {text} is illegal. {ILLEGAL['out-of-range']}")
             raise ValueError(f"Line {number}: {text!r} is not a move")
         result = apply_move(state, move)
         if isinstance(result, Illegal):

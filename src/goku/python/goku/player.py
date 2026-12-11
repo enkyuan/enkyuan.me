@@ -1,4 +1,5 @@
-"""The Goku player: scores every legal move, then samples one, weighted towards the best."""
+"""The Goku player: scores each legal move that doesn't fill its own eye, then samples one weighted
+towards the best, or passes when every move scores below PASS_THRESHOLD."""
 
 from __future__ import annotations
 
