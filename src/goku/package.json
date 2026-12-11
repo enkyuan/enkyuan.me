@@ -11,7 +11,11 @@
     "lint": "bun scripts/check-names.mjs && eslint .",
     "test": "vitest run",
     "lint:filenames": "bun scripts/check-names.mjs",
-    "icons": "bun scripts/make-icons.mjs"
+    "icons": "bun scripts/make-icons.mjs",
+    "parity": "bun scripts/make-parity.mjs",
+    "test:python": "uv run --directory python python -m unittest discover -s tests",
+    "lint:python": "uv run --directory python ruff check && uv run --directory python ruff format --check",
+    "typecheck:python": "uv run --directory python ty check"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

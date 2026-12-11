@@ -19,6 +19,8 @@ src/hooks        React state, timers and document effects (`use-game.ts`, `use-h
 src/config       site constants (`site.ts`: external links).
 src/app          the page and its sections: copy, layout, and the wiring between the layers above.
 tests            Vitest tests, mirroring src/. Imports from src; src never imports from tests.
+python           the same algorithm in Python (rules, scoring, player, self-play) with a command-line
+                 program. See "Python engine" below.
 ```
 
 1. Imports point down only: `app → components, hooks, config, lib, theme`; `hooks → lib`; `components → lib/game (types, coords), lib/state-class, theme`; `lib/player → lib/game`. `lib/game` imports nothing from the project but itself.
@@ -146,24 +148,34 @@ Plugins that don't suit this interface stay unused: `glitch`, `neon`, `smoke`, `
 4. Tests live in `tests/`, never in `src/`, in folders that mirror `src/`: `src/lib/game/rules.ts` is tested by `tests/lib/game/rules.test.ts`. One test file per module, named after it. Shared test code goes in `tests/helpers/`. `scripts/check-names.mjs` rejects a `*.test.ts` anywhere else.
 5. Named exports only. The exception is config files that need a default export.
 
+## Python engine
+
+`python/goku` is the course submission's algorithm: `lib/game` and `lib/player` ported to Python (3.10+, no runtime dependencies), plus a command-line program (`uv run goku`). The web app stays TypeScript. Python tooling is Astral's: uv for the project, Python version and lockfile (`python/pyproject.toml`, `python/uv.lock`), Ruff for linting and formatting, ty for type checking. Don't add pip, venv, Black, isort, mypy or pyright config.
+
+1. The two engines are one algorithm. `tests/parity.json` records seeded self-play games from the TypeScript engine (`bun run parity`); `python/tests/test_parity.py` must replay them move for move, and `tests/parity.test.ts` fails if the TypeScript drifts from the file. A change to the rules or the player lands in both languages, then `bun run parity`.
+2. The RNG is mulberry32 in both, bit for bit. Sum softmax weights left to right with a plain loop, never Python's `sum()`, which compensates rounding and would change which move is picked.
+3. Module names mirror the TypeScript: `rules.py`, `scoring.py`, `coords.py`, `rng.py`, `player.py` (`goku.ts`), `selfplay.py` (`self-play.ts`), `model.py` (`types.ts`, renamed so it never shadows the standard library's `types`). `display.py` and `__main__.py` are the program's output and entry point. Names under `python/` are snake_case; `scripts/check-names.mjs` checks them.
+4. Moves and results are tagged unions (`Play | Pass`, `Legal | Illegal`); narrow them with `isinstance`, never with a nullable field, so ty can check every caller.
+5. `bun run lint:python`, `bun run typecheck:python` and `bun run test:python` (`unittest`, through `uv run`) must pass. CI installs uv and runs all three in the `goku` job.
+
 ## ENGR 130 Project 4 mapping
 
-The brief (Purdue ENGR 130, Project 4: Individual Project) asks for a program that meets the specs below. Keep each mapping true when you refactor.
+The brief (Purdue ENGR 130, Project 4: Individual Project) asks for a Python or MATLAB program that meets the specs below. The Python engine (`python/goku`) is that program; paths below are relative to it. Keep each mapping true when you refactor.
 
 | Spec | Where it is met |
 | --- | --- |
-| 1. Reads data from a file or user input | Board clicks and keys (`components/go-board.tsx` → `hooks/use-game.ts`), rollout count (`components/controls/select.tsx`) |
-| 2. Writes output (command window, plots, graphics or file) | SVG board, win meter, stat panel, rollout boards |
-| 3. Main program calls ≥3 user-defined functions, ≥1 in another file | `app.tsx` calls `useGame`, `gameStats`, `evaluate`, `areaScore` |
-| 4a. `for` loop | `areaScore`, `scoreCandidates`, rollout loop |
-| 4b. `while` loop | `groupAt` flood fill, `selfPlay` |
-| 4c. List, array, vector or matrix | `Board` (row-major array) |
-| 4d. `if` with `else` / `else if` | `play`, `areaScore`, `scoreCandidates` |
-| 5. Nested structures | `areaScore`: `while` inside `if` inside `for`. `groupAt`: `for` inside `while` |
-| 6. ≥2 error checks on input, output or intermediate data | `play` (`out-of-range`, `occupied`, `suicide`, `superko`, `game-over`), `isRolloutCount`, `newGame` size check, `fromLabel` |
-| 7. ≥85 lines of code (Python) / 100 (MATLAB) | Met many times over |
+| 1. Reads data from a file or user input | `__main__.py`: `play` reads moves typed at the keyboard, `replay` reads a file of moves, `main` reads command-line arguments |
+| 2. Writes output (command window, plots, graphics or file) | `display.py`: the board, score and rollout table in the command window; `run_rollouts` writes a CSV file (`--out`) |
+| 3. Main program calls ≥3 user-defined functions, ≥1 in another file | `main` calls `watch`, `play`, `replay`, `run_rollouts`, and `is_rollout_count` from `selfplay.py` |
+| 4a. `for` loop | `area_score`, `score_candidates`, `render_board`, `replay` |
+| 4b. `while` loop | `group_at` and `area_score` flood fills, `self_play`, `play` (the input loop) |
+| 4c. List, array, vector or matrix | `Board` (a row-major tuple of 81 points), the candidate list in `score_candidates` |
+| 4d. `if` with `else` / `elif` | `play` in `rules.py`, `parse_move`, `main`, `render_board` |
+| 5. Nested structures | `area_score`: `if` inside `for` inside `while` inside `for`. `group_at`: `if`/`elif` inside `for` inside `while`. `render_board`: `for` inside `for` |
+| 6. ≥2 error checks on input, output or intermediate data | `play` rejects `out-of-range`, `occupied`, `suicide`, `superko`, `game-over`; `new_game` checks the size; `is_rollout_count` checks the count; `parse_move` / `from_label` reject bad input; `replay` names the bad line; file errors are reported, not raised |
+| 7. ≥85 lines of code (Python) | About 560 lines of code in `python/goku`, not counting tests |
 
-The brief requires Python or MATLAB. A TypeScript web app needs an exemption from the professor or GTA, requested **before demo day**.
+The web app (TypeScript) runs the same algorithm in the browser; `tests/parity.json` shows both play identical games.
 
 ## Favicon
 

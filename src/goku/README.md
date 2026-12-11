@@ -14,6 +14,20 @@ bun run lint       # filename check + ESLint (StyleX rules)
 bun run build
 ```
 
+## Python engine
+
+The algorithm also runs in Python, for the course submission: the rules, scoring, Goku player and self-play in `python/goku`, with no runtime dependencies. It plays the same seeded games as the TypeScript, move for move. It uses [uv](https://docs.astral.sh/uv/), [Ruff](https://docs.astral.sh/ruff/) and [ty](https://docs.astral.sh/ty/).
+
+```
+cd python
+uv run goku watch --seed 42              # Goku plays itself
+uv run goku play                         # you are Black: type E5, pass or quit
+uv run goku replay moves.txt             # one move per line
+uv run goku rollouts 16 --out games.csv
+```
+
+From `goku/`: `bun run lint:python`, `bun run typecheck:python` and `bun run test:python`.
+
 In dev, the Agentation toolbar (bottom-right) lets you click elements and copy notes for a coding agent.
 
 ## Layout
@@ -29,8 +43,11 @@ goku/
 ├── tsconfig.json
 ├── vite.config.ts             StyleX (before React), @/ alias, Vitest (tests/**)
 ├── eslint.config.js           @stylexjs/eslint-plugin rules
+├── python/                    the algorithm in Python (python -m goku), with unittest tests
 ├── scripts/
-│   └── check-names.mjs        kebab-case, at most two words; tests only in tests/
+│   ├── check-names.mjs        kebab-case, at most two words; tests only in tests/
+│   ├── make-icons.mjs         renders the static favicons
+│   └── make-parity.mjs        records seeded games for the Python parity test
 ├── src/
 │   ├── main.tsx               entry: Inter, reset CSS, StyleX dev runtime, Agentation (dev only)
 │   ├── index.css              global reset, root font smoothing
@@ -86,4 +103,3 @@ goku/
             └── self-play.test.ts
 ```
 
-Before deploying, set `SOURCE_URL` in `src/config/site.ts` to this repository's public URL.
