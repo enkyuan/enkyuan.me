@@ -6,7 +6,7 @@ A five-minute demonstration for ENGR 130 Project 4. Run every command from the `
 
 1. Open a terminal in `src/goku/python` and run `uv sync` once, so the first command doesn't pause to install.
 2. Make the terminal text large enough for the room. Clear the screen.
-3. Have `architecture.png` (the system diagram) open in another window.
+3. Have the slides open in another window. Slide 5 is the system diagram.
 
 ## 0:00 Problem (40 s)
 
@@ -27,7 +27,7 @@ Show the diagram and walk it from top to bottom:
 - `group_at`: a flood fill (`while` loop and a stack) that finds a group and its liberties. A group with no liberties is captured.
 - `play`: places the stone, removes enemy groups left with no liberties, then rejects suicide and any board seen before (positional superko, a set of earlier boards).
 - `area_score`: counts stones, then flood-fills each empty region; a region touching only one colour is its territory. Margin = Black − White − 7.
-- `choose_move`: scores every legal move (captures +8, own atari −6, liberties, saving or attacking groups, centre), then samples one by softmax so strong moves are likely but games vary. A seeded random generator makes every game repeatable.
+- `choose_move`: scores each legal move that doesn't fill its own eye (captures +8, own atari −6, liberties, saving or attacking groups, centre). If every move scores below −2, Goku passes. Otherwise it samples one by softmax, so strong moves are likely but games vary. A seeded random generator makes every game repeatable.
 
 ## 3:00 Live demo (100 s)
 
@@ -51,6 +51,7 @@ Spare cases, if asked:
 | `uv run goku replay demo/suicide.txt` | `Line 6: A9 is illegal. That captures your own stones.` |
 | `uv run goku replay demo/occupied.txt` | `Line 3: E5 is illegal. That point already has a stone.` |
 | `uv run goku replay demo/bad_move.txt` | `Line 3: 'hello' is not a move` |
+| `uv run goku replay demo/off_board.txt` | `Line 3: K5 is illegal. That point is not on the board.` |
 | `uv run goku replay demo/two_passes.txt` | `White wins by 7`: two passes end the game, and komi decides an empty board |
 | `uv run goku watch --delay 99` | `the delay must be a number of seconds from 0 to 10` |
 | `uv run goku replay demo/missing.txt` | `No such file or directory` |
@@ -60,7 +61,7 @@ Line numbers in replay errors count every line of the file, comments included.
 
 ## 4:40 Close (20 s)
 
-- 23 automated tests pass, including a check that this Python version and the TypeScript web version play identical games from 12 seeds.
+- 27 automated tests pass, including a check that this Python version and the TypeScript web version play identical games from 12 seeds.
 - Limits: Goku looks only one move ahead, and scoring doesn't remove dead stones. Next steps would be choosing moves by Monte Carlo rollouts and detecting dead stones.
 
 ## Likely questions
@@ -69,5 +70,5 @@ Line numbers in replay errors count every line of the file, comments included.
 - **Why not always play the best move?** Rollouts need games to differ. Softmax keeps strong moves most likely while still varying.
 - **Why does a seed repeat a game?** All randomness comes from one mulberry32 generator made from the seed; nothing else is random.
 - **Why area scoring?** It needs no agreement about dead stones, so the computer can score any finished game.
-- **How did you test it?** Hand-run cases with expected results (the tables above) and 23 unit tests, including parity with the web version.
+- **How did you test it?** Hand-run cases with expected results (the tables above) and 27 unit tests, including parity with the web version.
 - **How did you use AI?** Be ready to explain this in your own words, and to walk through `play`, `group_at`, `area_score` and `choose_move` without notes.
