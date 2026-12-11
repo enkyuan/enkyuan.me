@@ -13,6 +13,7 @@ import { Morph } from '@/components/text/morph';
 import { Paragraph } from '@/components/text/paragraph';
 import { Title } from '@/components/text/title';
 import { SOURCE_URL } from '@/config/site';
+import { useFavicon } from '@/hooks/use-favicon';
 import { colorName, HUMAN, useGame, type Mode } from '@/hooks/use-game';
 import { useHeight } from '@/hooks/use-height';
 import { areaScore } from '@/lib/game/scoring';
@@ -61,6 +62,7 @@ function primaryLabel(mode: Mode, over: boolean): string {
 export function App() {
   const game = useGame();
   const { mode, state, status, over } = game;
+  useFavicon(state);
   const humanTurn = mode === 'play' && !over && state.toPlay === HUMAN;
   const introRef = useRef<HTMLDivElement>(null);
   const introHeight = useHeight(introRef);

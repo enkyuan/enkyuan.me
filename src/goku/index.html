@@ -6,10 +6,12 @@
     <meta name="color-scheme" content="light" />
     <title>Goku</title>
     <meta name="description" content="A small Go player that runs in your browser." />
-    <!-- Goku's own mark, not the enkyuan.me favicon. PNGs only: every current browser reads them. -->
+    <!-- Goku's board as its icon. The PNGs are a fixed position (scripts/make-icons.mjs); the SVG,
+         listed last so browsers that read SVG icons prefer it, shows the live game (hooks/use-favicon.ts). -->
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon/16.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon/32.png" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon/96.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon/board.svg" />
     <link rel="apple-touch-icon" href="/favicon/apple.png" />
     <link rel="manifest" href="/favicon/site.webmanifest" />
     <!-- Zodiak (Fontshare) for the page title only. Everything else is self-hosted Inter. -->

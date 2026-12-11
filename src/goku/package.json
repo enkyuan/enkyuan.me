@@ -10,7 +10,8 @@
     "typecheck": "tsc -b",
     "lint": "bun scripts/check-names.mjs && eslint .",
     "test": "vitest run",
-    "lint:filenames": "bun scripts/check-names.mjs"
+    "lint:filenames": "bun scripts/check-names.mjs",
+    "icons": "bun scripts/make-icons.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -21,6 +22,7 @@
     "torph": "^0.2.0"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@stylexjs/eslint-plugin": "^0.19.2",
     "@stylexjs/unplugin": "^0.19.2",
     "@types/react": "^19.3.3",
