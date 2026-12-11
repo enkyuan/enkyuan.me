@@ -1,18 +1,26 @@
 /*
- * Goku's live board beside its Work title. A 24px target (WCAG 2.5.8) around an
- * 18px board, sitting on the title's line.
+ * Goku's live board beside its Work title: an 18px board (one SVG unit per pixel,
+ * 2px between lines) inside a 24px target (WCAG 2.5.8).
  */
 .goban {
-  display: inline-grid;
-  place-items: center;
+  display: inline-block;
+  box-sizing: border-box;
   width: 24px;
   height: 24px;
-  margin-inline-start: 0.35rem;
+  /* -4px top and bottom: the 24px target overlaps the line above and below
+     instead of making the title's line taller. The word space before it is the
+     gap to the title. */
+  margin-block: -4px;
   border: 0;
   border-radius: 6px;
-  padding: 0;
+  padding: 3px;
+  overflow: hidden;
   background: none;
-  vertical-align: -6px;
+  /* With overflow hidden, the baseline is the bottom margin edge, 12px - 4px
+     below the board's centre. Raising it by half a cap height, less 9px, puts
+     that centre on the middle of the title's capitals (measured in Chrome). */
+  vertical-align: -3.4px;
+  vertical-align: calc(0.5cap - 9px);
 }
 
 button.goban {
@@ -38,6 +46,17 @@ button.goban[aria-pressed="true"] svg {
   fill: var(--color-wood);
 }
 
+.goban-grid {
+  fill: none;
+  stroke: var(--color-wood-line);
+  stroke-width: 0.5;
+  shape-rendering: crispEdges;
+}
+
+.goban-star {
+  fill: var(--color-wood-line);
+}
+
 .goban-black {
   fill: var(--color-stone-black);
 }
@@ -45,5 +64,5 @@ button.goban[aria-pressed="true"] svg {
 .goban-white {
   fill: var(--color-stone-white);
   stroke: var(--color-stone-edge);
-  stroke-width: 0.12;
+  stroke-width: 0.3;
 }

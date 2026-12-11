@@ -19,7 +19,13 @@ test("pauses on demand and stays still under reduced motion", () => {
   expect(goban).toContain("aria-pressed={paused}");
   expect(goban).toContain("if (paused || reducedMotion) return;");
   expect(goban).toContain('matchMedia("(prefers-reduced-motion: reduce)")');
-  expect(goban).toContain('<svg viewBox="0 0 {game.size} {game.size}" aria-hidden="true">');
+  expect(goban).toContain('<svg viewBox="0 0 {SPAN} {SPAN}" aria-hidden="true">');
+});
+
+test("draws a real board: grid lines, star points, and stones on the intersections", () => {
+  expect(goban).toContain('<path class="goban-grid" d={GRID} />');
+  expect(goban).toContain("const STARS = SIZE === 9 ? [20, 24, 40, 56, 60] : [];");
+  expect(goban).toContain('<circle class="goban-{point}" {...at(index)} r="0.9" />');
 });
 
 test("plays only legal moves, so the icon never resets mid-game on a rejected move", () => {
