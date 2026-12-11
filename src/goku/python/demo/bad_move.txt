@@ -1,0 +1,3 @@
+# Expected: "hello" is rejected because it is not a move.
+E5
+hello

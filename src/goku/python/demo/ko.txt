@@ -1,0 +1,12 @@
+# A ko: White retakes immediately, which would repeat an earlier board.
+# Expected: the last move is rejected as a repeated position.
+E6   # Black
+D6   # White
+F5   # Black
+C5   # White
+E4   # Black
+D4   # White
+A1   # Black, elsewhere
+E5   # White
+D5   # Black captures E5
+E5   # White retakes at once: illegal (ko)

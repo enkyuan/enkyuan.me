@@ -1,0 +1,3 @@
+# Expected: the second E5 is rejected because E5 already has a stone.
+E5   # Black
+E5   # White, same point
