@@ -9,12 +9,13 @@ The package manager is bun (`bun install`, `bun add`, `bun run <script>`). Don't
 ```
 src/lib/game     rules of Go. Pure TypeScript, no React, no DOM, no randomness.
 src/lib/player   the Goku player and self-play. Pure TypeScript. Randomness only through an injected `Rng`.
-src/lib          also small framework-free helpers (`state-class.ts`, the StyleX class picker for Base UI).
+src/lib          also small framework-free helpers: `state-class.ts` (the StyleX class picker for Base UI)
+                 and `board-icon.ts` (the board as an SVG string, for the favicon).
 src/theme        StyleX tokens. Only `defineVars` / `defineConsts` exports.
 src/components   presentational components. Props in, JSX out. No game rules, no timers.
                  Grouped by kind: `controls/` (Base UI wrappers), `data/` (meter, stats, table),
                  `text/` (title, heading, paragraph, link, morph); the board, reveal and logo at the top.
-src/hooks        React state and timers (`use-game.ts`, `use-height.ts`).
+src/hooks        React state, timers and document effects (`use-game.ts`, `use-height.ts`, `use-favicon.ts`).
 src/config       site constants (`site.ts`: external links).
 src/app          the page and its sections: copy, layout, and the wiring between the layers above.
 tests            Vitest tests, mirroring src/. Imports from src; src never imports from tests.
@@ -34,7 +35,7 @@ The rules follow the StyleX LLM guides at `meta/stylex/packages/docs/static/llm`
 
 1. All styles come from `stylex.create` in the file that uses them, applied with `{...stylex.props(...)}`. Never put `className` or `style` on an element that spreads `stylex.props`.
 2. Base UI parts that style by state (highlighted, selected, open) take `className={stateClass(state => [...])}` from `lib/state-class.ts`. Don't write class strings by hand.
-3. Every colour is a var in `theme/colors.stylex.ts`, written as `oklch(L C H)` or `oklch(L C H / a)`. No other file contains a colour literal.
+3. Every colour is a var in `theme/colors.stylex.ts`, written as `oklch(L C H)` or `oklch(L C H / a)`. No other file contains a colour literal, with one exception: `lib/board-icon.ts` repeats the board's colours as literals, because an SVG favicon can't read CSS variables. `tests/lib/board-icon.test.ts` keeps the two equal.
 4. Lengths, radii, font sizes and breakpoints come from `theme/tokens.stylex.ts`. Font sizes are in `rem`, so they follow the reader's browser text size; line heights are unitless. Plain numbers are allowed only for one-off pixel values such as border widths and control heights.
 5. `.stylex.ts` files export only named `defineVars` / `defineConsts` values.
 6. Pseudo-classes and media queries nest inside a property value with a `default` key. Never put them at the top level of a style.
@@ -163,6 +164,12 @@ The brief (Purdue ENGR 130, Project 4: Individual Project) asks for a program th
 | 7. ≥85 lines of code (Python) / 100 (MATLAB) | Met many times over |
 
 The brief requires Python or MATLAB. A TypeScript web app needs an exemption from the professor or GTA, requested **before demo day**.
+
+## Favicon
+
+1. The favicon is the board. `lib/board-icon.ts` draws it as SVG, the same drawing as the enkyuan.me Work icon: lines 2 apart, inset 2, grid corners 1, wood corners 3.
+2. `hooks/use-favicon.ts` swaps the SVG icon's `href` for the game in progress on every move, so the tab shows the live game wherever SVG icons work (Chrome, Edge, Firefox). Pausing the game pauses it.
+3. The PNGs and `board.svg` in `public/favicon` are a fixed position for browsers without SVG icons and for home screens. `bun run icons` (`scripts/make-icons.mjs`) regenerates them; run it after changing the drawing or the board's colours.
 
 ## Dev tools
 
