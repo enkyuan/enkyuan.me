@@ -26,20 +26,24 @@
 		return state;
 	}
 
-	/** One board cell in SVG units: the board is drawn at one unit per CSS pixel. */
+	// Drawn at one SVG unit per CSS pixel: lines 2px apart, inset 2px from the wood's edge.
 	const CELL = 2;
+	const MARGIN = 2;
+	/** The grid's outer corners are rounded; the wood's corners are this plus MARGIN, so they nest. */
+	const GRID_RADIUS = 1;
 	const start = opening();
 	const SIZE = start.size;
-	const SPAN = SIZE * CELL;
+	const GRID_SPAN = (SIZE - 1) * CELL;
+	const SPAN = GRID_SPAN + 2 * MARGIN;
 	/** The point at index `i`, in SVG units. */
 	const at = (i: number) => ({
-		cx: ((i % SIZE) + 0.5) * CELL,
-		cy: (Math.floor(i / SIZE) + 0.5) * CELL,
+		cx: MARGIN + (i % SIZE) * CELL,
+		cy: MARGIN + Math.floor(i / SIZE) * CELL,
 	});
-	/** Every line of the grid, edge point to edge point, as one path. */
-	const GRID = Array.from({ length: SIZE }, (_, i) => {
-		const p = (i + 0.5) * CELL;
-		const [from, to] = [CELL / 2, SPAN - CELL / 2];
+	/** The grid's inner lines, edge to edge, as one path. The outer lines are the rounded rect. */
+	const GRID = Array.from({ length: SIZE - 2 }, (_, i) => {
+		const p = MARGIN + (i + 1) * CELL;
+		const [from, to] = [MARGIN, MARGIN + GRID_SPAN];
 		return `M${from} ${p}H${to}M${p} ${from}V${to}`;
 	}).join("");
 	/** The 9×9 star points: C3, G3, E5, C7, G7. */
@@ -71,7 +75,15 @@
 
 {#snippet board()}
 	<svg viewBox="0 0 {SPAN} {SPAN}" aria-hidden="true">
-		<rect class="goban-wood" width={SPAN} height={SPAN} rx="3" />
+		<rect class="goban-wood" width={SPAN} height={SPAN} rx={GRID_RADIUS + MARGIN} />
+		<rect
+			class="goban-grid"
+			x={MARGIN}
+			y={MARGIN}
+			width={GRID_SPAN}
+			height={GRID_SPAN}
+			rx={GRID_RADIUS}
+		/>
 		<path class="goban-grid" d={GRID} />
 		{#each STARS as index (index)}
 			<circle class="goban-star" {...at(index)} r="0.45" />

@@ -1,6 +1,7 @@
 /*
- * Goku's live board beside its Work title: an 18px board (one SVG unit per pixel,
- * 2px between lines) inside a 24px target (WCAG 2.5.8).
+ * Goku's live board beside its Work title: a 20px board (one SVG unit per pixel,
+ * 2px between lines) inside a 24px target (WCAG 2.5.8). The radii nest: grid 1px,
+ * wood 3px (1 + its 2px margin), target 5px (3 + its 2px padding).
  */
 .goban {
   display: inline-block;
@@ -12,15 +13,16 @@
      gap to the title. */
   margin-block: -4px;
   border: 0;
-  border-radius: 6px;
-  padding: 3px;
-  overflow: hidden;
+  border-radius: 5px;
+  padding: 2px;
   background: none;
-  /* With overflow hidden, the baseline is the bottom margin edge, 12px - 4px
-     below the board's centre. Raising it by half a cap height, less 9px, puts
-     that centre on the middle of the title's capitals (measured in Chrome). */
-  vertical-align: -3.4px;
-  vertical-align: calc(0.5cap - 9px);
+  font: inherit;
+  /* Centre the board on the middle of the title's capitals: "middle" puts it at
+     half an x-height above the baseline, and the offset lifts it the rest of the
+     way to half a cap height. */
+  position: relative;
+  top: calc(0.5ex - 0.5cap);
+  vertical-align: middle;
 }
 
 button.goban {
@@ -34,8 +36,8 @@ button.goban:focus-visible {
 
 .goban svg {
   display: block;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 }
 
 button.goban[aria-pressed="true"] svg {
@@ -50,6 +52,10 @@ button.goban[aria-pressed="true"] svg {
   fill: none;
   stroke: var(--color-wood-line);
   stroke-width: 0.5;
+}
+
+/* Straight inner lines snap to device pixels; the rounded outer rect stays antialiased. */
+path.goban-grid {
   shape-rendering: crispEdges;
 }
 

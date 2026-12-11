@@ -24,6 +24,9 @@ test("pauses on demand and stays still under reduced motion", () => {
 
 test("draws a real board: grid lines, star points, and stones on the intersections", () => {
   expect(goban).toContain('<path class="goban-grid" d={GRID} />');
+  // Concentric corners: the wood's radius is the grid's plus the margin between them.
+  expect(goban).toContain("rx={GRID_RADIUS + MARGIN}");
+  expect(goban).toContain("rx={GRID_RADIUS}");
   expect(goban).toContain("const STARS = SIZE === 9 ? [20, 24, 40, 56, 60] : [];");
   expect(goban).toContain('<circle class="goban-{point}" {...at(index)} r="0.9" />');
 });
