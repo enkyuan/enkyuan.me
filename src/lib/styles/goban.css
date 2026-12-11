@@ -1,18 +1,28 @@
 /*
- * Goku's live board beside its Work title. A 24px target (WCAG 2.5.8) around an
- * 18px board, sitting on the title's line.
+ * Goku's live board beside its Work title: a 20px board (one SVG unit per pixel,
+ * 2px between lines) inside a 24px target (WCAG 2.5.8). The radii nest: grid 1px,
+ * wood 3px (1 + its 2px margin), target 5px (3 + its 2px padding).
  */
 .goban {
-  display: inline-grid;
-  place-items: center;
+  display: inline-block;
+  box-sizing: border-box;
   width: 24px;
   height: 24px;
-  margin-inline-start: 0.35rem;
+  /* -4px top and bottom: the 24px target overlaps the line above and below
+     instead of making the title's line taller. The word space before it is the
+     gap to the title. */
+  margin-block: -4px;
   border: 0;
-  border-radius: 6px;
-  padding: 0;
+  border-radius: 5px;
+  padding: 2px;
   background: none;
-  vertical-align: -6px;
+  font: inherit;
+  /* Centre the board on the middle of the title's capitals: "middle" puts it at
+     half an x-height above the baseline, and the offset lifts it the rest of the
+     way to half a cap height. */
+  position: relative;
+  top: calc(0.5ex - 0.5cap);
+  vertical-align: middle;
 }
 
 button.goban {
@@ -26,8 +36,8 @@ button.goban:focus-visible {
 
 .goban svg {
   display: block;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 }
 
 button.goban[aria-pressed="true"] svg {
@@ -38,6 +48,21 @@ button.goban[aria-pressed="true"] svg {
   fill: var(--color-wood);
 }
 
+.goban-grid {
+  fill: none;
+  stroke: var(--color-wood-line);
+  stroke-width: 0.5;
+}
+
+/* Straight inner lines snap to device pixels; the rounded outer rect stays antialiased. */
+path.goban-grid {
+  shape-rendering: crispEdges;
+}
+
+.goban-star {
+  fill: var(--color-wood-line);
+}
+
 .goban-black {
   fill: var(--color-stone-black);
 }
@@ -45,5 +70,5 @@ button.goban[aria-pressed="true"] svg {
 .goban-white {
   fill: var(--color-stone-white);
   stroke: var(--color-stone-edge);
-  stroke-width: 0.12;
+  stroke-width: 0.3;
 }

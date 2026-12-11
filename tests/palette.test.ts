@@ -123,3 +123,16 @@ test("preserves brand bytes and makes the crimson error mark visible on black", 
     contrast(declaration(palette, "--color-crimson-700"), declaration(palette, "--color-white")),
   ).toBeGreaterThanOrEqual(4.5);
 });
+
+test("keeps Goku's board colours on the wood hue and its hover text readable", () => {
+  const color = (name) => declaration(palette, name);
+  const white = color("--color-white");
+  const wood = color("--color-wood");
+  for (const name of ["--color-wood", "--color-wood-line", "--color-wood-ink"]) {
+    expect(color(name)[2], name).toBe(72.5);
+  }
+  // The grid lines are a meaningful graphic on the wood (WCAG 1.4.11); the hover is link text (1.4.3).
+  expect(contrast(color("--color-wood-line"), wood)).toBeGreaterThanOrEqual(3);
+  expect(contrast(color("--color-stone-edge"), wood)).toBeGreaterThanOrEqual(3);
+  expect(contrast(color("--color-wood-ink"), white)).toBeGreaterThanOrEqual(4.5);
+});

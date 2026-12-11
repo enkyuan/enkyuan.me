@@ -26,8 +26,13 @@
   --color-vermilion: oklch(0.671825 0.186467 41.136498);
   --color-indigo-600: oklch(0.468237 0.133217 271.114561);
 
-  /* Goku's board and stones, the same values as src/goku/src/theme/colors.stylex.ts. */
+  /* Goku's board and stones, the same values as src/goku/src/theme/colors.stylex.ts
+     (wood, gridLine, stoneBlack, stoneWhite, stoneWhiteEdge). */
   --color-wood: oklch(0.756 0.106 72.5);
+  --color-wood-line: oklch(0.344 0.053 72.5);
+  /* The wood's hue and relative chroma (66% of the sRGB maximum), darkened for
+     text: 4.72:1 on white, where the wood itself is 2.21:1. */
+  --color-wood-ink: oklch(0.56 0.079 72.5);
   --color-stone-black: oklch(0.222 0 0);
   --color-stone-white: oklch(0.95 0.014 84.6);
   --color-stone-edge: oklch(0.45 0.019 84.6);

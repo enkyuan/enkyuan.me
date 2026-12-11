@@ -210,6 +210,10 @@
   --link-hover: var(--color-indigo-600);
 }
 
+.entry-link[data-project="Goku"] {
+  --link-hover: var(--color-wood-ink);
+}
+
 .entry-link:focus-visible {
   border-radius: 2px;
   outline: 2px solid var(--color-cobalt-500);
