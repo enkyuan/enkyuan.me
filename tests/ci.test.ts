@@ -39,3 +39,22 @@ test("ships what branch-based GitHub Pages needs in the build output", async () 
   expect(await Bun.file(new URL(".github/workflows/deploy.yml", root)).exists()).toBe(false);
   expect(await Bun.file(new URL(".github/workflows/ci.yml", root)).exists()).toBe(false);
 });
+
+test("checks Goku on every push and deploys it from main to its own Pages repository", () => {
+  expect(commands("goku")).toContain(
+    "bun run lint && bun run typecheck && bun run test && bun run build",
+  );
+  const deploy = config.workflows.ci.jobs.find((job) => job["deploy-goku"])?.["deploy-goku"];
+  expect(deploy.requires).toEqual(["goku"]);
+  expect(deploy.filters.branches.only).toBe("main");
+  const script = commands("deploy-goku").join("\n");
+  expect(script).toContain("git@github.com:enkyuan/goku.git");
+  expect(script).toContain("git push --quiet origin gh-pages");
+  expect(script).not.toMatch(/push[^\n]*(--force|-f\b)/);
+});
+
+test("serves Goku at its subdomain", async () => {
+  expect((await Bun.file(new URL("src/goku/public/CNAME", root)).text()).trim()).toBe(
+    "goku.enkyuan.me",
+  );
+});

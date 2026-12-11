@@ -82,6 +82,32 @@ jobs:
           paths:
             - build
 
+  # Goku (src/goku) is its own Vite app with its own lockfile and checks.
+  goku:
+    executor: bun
+    steps:
+      - checkout
+      - setup-bun
+      - restore_cache:
+          keys:
+            - goku-deps-v1-{{ checksum "src/goku/bun.lock" }}
+      - run:
+          name: Install Goku dependencies
+          working_directory: src/goku
+          command: bun install --frozen-lockfile
+      - save_cache:
+          key: goku-deps-v1-{{ checksum "src/goku/bun.lock" }}
+          paths:
+            - ~/.bun/install/cache
+      - run:
+          name: Check and build Goku
+          working_directory: src/goku
+          command: bun run lint && bun run typecheck && bun run test && bun run build
+      - persist_to_workspace:
+          root: .
+          paths:
+            - src/goku/dist
+
   deploy:
     executor: bun
     steps:
@@ -117,11 +143,60 @@ jobs:
             git commit --quiet -m "deploy: ${CIRCLE_SHA1}"
             git push --quiet origin gh-pages
 
+  # Publishes Goku to the gh-pages branch of enkyuan/goku, which GitHub Pages serves at
+  # goku.enkyuan.me (src/goku/public/CNAME). A repository has one Pages domain, so Goku needs its own.
+  deploy-goku:
+    executor: bun
+    steps:
+      - attach_workspace:
+          at: .
+      - run:
+          name: Publish src/goku/dist to enkyuan/goku gh-pages
+          command: |
+            # GOKU_DEPLOY_KEY: base64 of the private half of a write deploy key on enkyuan/goku (README.md).
+            if [ -z "${GOKU_DEPLOY_KEY:-}" ]; then
+              echo "GOKU_DEPLOY_KEY is not set; skipping the Goku deploy. See README.md (Deploy)."
+              exit 0
+            fi
+            mkdir -p ~/.ssh
+            echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
+            echo "$GOKU_DEPLOY_KEY" | base64 -d > ~/.ssh/goku
+            chmod 600 ~/.ssh/goku
+            export GIT_SSH_COMMAND="ssh -i ~/.ssh/goku -o IdentitiesOnly=yes"
+            git config --global user.name "circleci"
+            git config --global user.email "circleci@users.noreply.github.com"
+
+            repo=git@github.com:enkyuan/goku.git
+            if git clone --quiet --depth 1 --branch gh-pages "$repo" pages; then
+              find pages -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            else
+              git init --quiet pages
+              git -C pages checkout --quiet --orphan gh-pages
+              git -C pages remote add origin "$repo"
+            fi
+            cp -R src/goku/dist/. pages/
+
+            cd pages
+            git add --all
+            if git diff --cached --quiet; then
+              echo "Goku unchanged; nothing to deploy."
+              exit 0
+            fi
+            git commit --quiet -m "deploy: ${CIRCLE_SHA1}"
+            git push --quiet origin gh-pages
+
 workflows:
   ci:
     jobs:
       - verify
       - build
+      - goku
+      - deploy-goku:
+          requires:
+            - goku
+          filters:
+            branches:
+              only: main
       - deploy:
           requires:
             - verify

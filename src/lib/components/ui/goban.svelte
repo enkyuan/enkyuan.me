@@ -1,0 +1,82 @@
+<script lang="ts">
+	import { onMount } from "svelte";
+	import { applyMove, isOver, newGame } from "$goku/game/rules";
+	import type { GameState } from "$goku/game/types";
+	import { chooseMove } from "$goku/player/goku";
+	import { seededRng, type Rng } from "$goku/player/rng";
+	import "$lib/styles/goban.css";
+
+	/** Slow enough to follow at icon size. */
+	const MOVE_MS = 700;
+	const RESTART_MS = 2500;
+	/** Goku's own cap for a game that never reaches two passes. */
+	const MAX_MOVES = 200;
+	/** The opening position: a mid-game board, so the prerendered and reduced-motion icon reads as Go. */
+	const OPENING_MOVES = 30;
+
+	function advance(state: GameState, rng: Rng): GameState {
+		const result = applyMove(state, chooseMove(state, rng));
+		return result.ok ? result.state : newGame();
+	}
+
+	function opening(): GameState {
+		const rng = seededRng(7);
+		let state = newGame();
+		for (let i = 0; i < OPENING_MOVES; i++) state = advance(state, rng);
+		return state;
+	}
+
+	let game = $state.raw(opening());
+	let paused = $state(false);
+	let reducedMotion = $state(true);
+
+	onMount(() => {
+		const query = matchMedia("(prefers-reduced-motion: reduce)");
+		const sync = () => (reducedMotion = query.matches);
+		sync();
+		query.addEventListener("change", sync);
+		return () => query.removeEventListener("change", sync);
+	});
+
+	// Goku plays itself, one move per tick, and starts a new game a moment after one ends.
+	$effect(() => {
+		if (paused || reducedMotion) return;
+		const ended = isOver(game) || game.moveNumber >= MAX_MOVES;
+		const timer = setTimeout(
+			() => (game = ended ? newGame() : advance(game, Math.random)),
+			ended ? RESTART_MS : MOVE_MS,
+		);
+		return () => clearTimeout(timer);
+	});
+</script>
+
+{#snippet board()}
+	<svg viewBox="0 0 {game.size} {game.size}" aria-hidden="true">
+		<rect class="goban-wood" width={game.size} height={game.size} rx="1" />
+		{#each game.board as point, index (index)}
+			{#if point}
+				<circle
+					class="goban-{point}"
+					cx={(index % game.size) + 0.5}
+					cy={Math.floor(index / game.size) + 0.5}
+					r="0.44"
+				/>
+			{/if}
+		{/each}
+	</svg>
+{/snippet}
+
+<!-- Moving content needs a pause (WCAG 2.2.2), so while it plays the icon is that control. -->
+{#if reducedMotion}
+	<span class="goban">{@render board()}</span>
+{:else}
+	<button
+		type="button"
+		class="goban"
+		aria-label="Pause Goku's game"
+		aria-pressed={paused}
+		onclick={() => (paused = !paused)}
+	>
+		{@render board()}
+	</button>
+{/if}

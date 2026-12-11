@@ -1,0 +1,3 @@
+# Goku's Vitest suite lives in src/goku/tests and runs from there.
+[test]
+root = "tests"

@@ -9,7 +9,7 @@ test("lists CV-backed work chronologically without restoring Ato", () => {
     ...milo!.achievements.map((achievement) => achievement.text),
   ].join(" ");
 
-  expect(projects.map((project) => project.name)).toEqual(["Kaji", "Kaze", "Flux", "Milo"]);
+  expect(projects.map((project) => project.name)).toEqual(["Kaji", "Kaze", "Goku", "Flux", "Milo"]);
   expect(projects.some((project) => project.name === "Ato")).toBeFalse();
   expect(copy).toContain("SwiftUI");
   expect(copy).toContain("WebSockets");
@@ -51,4 +51,11 @@ test("explains Kaji's action boundary and Kaze's draft admission protocol", () =
   expect(kaze.href).toBe("https://github.com/hiyoriOS/kaze");
   expect(kaze.achievements).toHaveLength(kaji.achievements.length);
   expect(kaze.achievements.map((item) => item.text).join(" ")).toContain("Web Bot Auth");
+});
+
+test("links Goku to its subdomain and shows its live board", () => {
+  const goku = projects.find((project) => project.name === "Goku");
+  expect(goku.href).toBe("https://goku.enkyuan.me/");
+  expect(goku.icon).toBe("goban");
+  expect(goku.achievements.map((item) => item.text).join(" ")).toContain("positional superko");
 });

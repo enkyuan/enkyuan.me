@@ -1,0 +1,10 @@
+/* Global reset and root text rendering. All component styling lives in StyleX; the Vite plugin appends its CSS to this asset at build time. */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html,
+body {
+  margin: 0;
+}
