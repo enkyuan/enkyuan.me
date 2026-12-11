@@ -13,6 +13,7 @@ const ICON_PX = 64;
  * - The board is rasterised to a PNG, because Safari ignores SVG favicons and uses a PNG link.
  * - The icon links are replaced with one new `<link>`, because Safari only notices a favicon when
  *   a link is inserted, not when an existing link's `href` changes.
+ * If rasterising fails, only the SVG link's `href` is updated, and the static PNGs stay.
  * The static icons in `index.html` show until the first board is drawn, and wherever the page
  * hasn't run.
  */
@@ -25,7 +26,9 @@ export function useFavicon(state: GameState) {
   useEffect(() => {
     let current = true;
     void toPng(svg).then((png) => {
-      if (current) setIcon(png ?? svg, png ? 'image/png' : 'image/svg+xml');
+      if (!current) return;
+      if (png) replaceIcons(png);
+      else updateSvgIcon(svg);
     });
     return () => {
       current = false;
@@ -51,13 +54,22 @@ async function toPng(svg: string): Promise<string | null> {
   }
 }
 
-/** Replaces every tab icon link with one pointing at `href`. Home-screen icons are left alone. */
-function setIcon(href: string, type: string) {
+/** Replaces every tab icon link with one PNG link. Home-screen icons are left alone. */
+function replaceIcons(png: string) {
   const link = document.createElement('link');
   link.rel = 'icon';
-  link.type = type;
-  link.sizes.value = type === 'image/png' ? `${ICON_PX}x${ICON_PX}` : 'any';
-  link.href = href;
+  link.type = 'image/png';
+  link.sizes.value = `${ICON_PX}x${ICON_PX}`;
+  link.href = png;
   for (const old of document.head.querySelectorAll('link[rel="icon"]')) old.remove();
   document.head.append(link);
+}
+
+/**
+ * Where the board can't be rasterised: updates only the SVG link, so the static PNG links stay
+ * for browsers that need them, and the tab is live wherever SVG icons work.
+ */
+function updateSvgIcon(svg: string) {
+  const link = document.head.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]');
+  if (link) link.href = svg;
 }
