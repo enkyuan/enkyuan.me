@@ -1,0 +1,3 @@
+# Both players pass at once. Expected: game over on an empty board, White wins by komi (7).
+pass
+pass

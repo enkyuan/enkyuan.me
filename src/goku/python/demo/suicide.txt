@@ -1,0 +1,6 @@
+# White plays into a corner point with no liberties left.
+# Expected: A9 is rejected as suicide.
+B9   # Black
+pass # White
+A8   # Black
+A9   # White: no liberties, captures nothing

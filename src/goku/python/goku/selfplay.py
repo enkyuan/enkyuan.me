@@ -30,6 +30,7 @@ class GameRecord:
 
 
 def is_rollout_count(value: object) -> bool:
+    """True only for an int in ROLLOUT_COUNTS (bools are rejected)."""
     return isinstance(value, int) and not isinstance(value, bool) and value in ROLLOUT_COUNTS
 
 

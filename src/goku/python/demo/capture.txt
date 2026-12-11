@@ -1,0 +1,9 @@
+# Black surrounds White's stone at E5 and captures it on the last move.
+# Expected: E5 is empty, Black has 1 capture.
+E6   # Black
+E5   # White
+D5   # Black
+pass # White
+F5   # Black
+pass # White
+E4   # Black captures E5
