@@ -180,8 +180,8 @@ The web app (TypeScript) runs the same algorithm in the browser; `tests/parity.j
 ## Favicon
 
 1. The favicon is the board. `lib/board-icon.ts` draws it as SVG, the same drawing as the enkyuan.me Work icon: lines 2 apart, inset 2, grid corners 1, wood corners 3.
-2. `hooks/use-favicon.ts` swaps the SVG icon's `href` for the game in progress on every move, so the tab shows the live game wherever SVG icons work (Chrome, Edge, Firefox). Pausing the game pauses it.
-3. The PNGs and `board.svg` in `public/favicon` are a fixed position for browsers without SVG icons and for home screens. `bun run icons` (`scripts/make-icons.mjs`) regenerates them; run it after changing the drawing or the board's colours.
+2. `hooks/use-favicon.ts` shows the game in progress on every move, in every browser. Pausing the game pauses it. It rasterises the SVG to a 64px PNG (Safari ignores SVG favicons) and replaces the icon links with one new `<link>` (Safari only re-reads a favicon when a link is inserted, not when an `href` changes). Keep both steps: dropping either one freezes the icon in Safari.
+3. The PNGs and `board.svg` in `public/favicon` are a fixed position, shown before the page runs and on home screens. `bun run icons` (`scripts/make-icons.mjs`) regenerates them; run it after changing the drawing or the board's colours.
 
 ## Dev tools
 
