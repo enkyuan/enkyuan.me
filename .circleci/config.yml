@@ -14,6 +14,8 @@ executors:
     environment:
       # Keep in step with "packageManager" in package.json (tests/ci.test.ts).
       BUN_VERSION: 1.4.4
+      # uv installs the Python version in src/goku/python/.python-version, plus Ruff and ty.
+      UV_VERSION: 0.6.14
 
 commands:
   setup-bun:
@@ -103,6 +105,15 @@ jobs:
           name: Check and build Goku
           working_directory: src/goku
           command: bun run lint && bun run typecheck && bun run test && bun run build
+      - run:
+          name: Install uv
+          command: |
+            curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | sh
+            echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$BASH_ENV"
+      - run:
+          name: Check and test the Python engine
+          working_directory: src/goku
+          command: bun run lint:python && bun run typecheck:python && bun run test:python
       - persist_to_workspace:
           root: .
           paths:

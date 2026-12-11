@@ -11,7 +11,8 @@ export type RolloutCount = (typeof ROLLOUT_COUNTS)[number];
 /** Hard stop so a game that never reaches two passes still ends. */
 const MAX_MOVES = 200;
 
-export type GameRecord = { seed: number; final: GameState; winner: Color; margin: number };
+/** `draw` when the area margin is exactly 0 (jigo), which integer komi allows. */
+export type GameRecord = { seed: number; final: GameState; winner: Color | 'draw'; margin: number };
 
 export function isRolloutCount(value: unknown): value is RolloutCount {
   return ROLLOUT_COUNTS.includes(value as RolloutCount);
@@ -27,5 +28,6 @@ export function selfPlay(seed: number): GameRecord {
     state = result.state;
   }
   const { margin } = areaScore(state.board, state.size, state.komi);
-  return { seed, final: state, winner: margin > 0 ? 'black' : 'white', margin };
+  const winner = margin > 0 ? 'black' : margin < 0 ? 'white' : 'draw';
+  return { seed, final: state, winner, margin };
 }

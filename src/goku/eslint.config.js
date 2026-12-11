@@ -2,7 +2,7 @@ import tseslint from 'typescript-eslint';
 import stylex from '@stylexjs/eslint-plugin';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules'] },
+  { ignores: ['dist', 'node_modules', 'python/.venv'] },
   ...tseslint.configs.recommended,
   {
     files: ['src/**/*.{ts,tsx}'],
