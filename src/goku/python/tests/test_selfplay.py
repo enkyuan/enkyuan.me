@@ -1,4 +1,5 @@
 import contextlib
+import csv
 import io
 import tempfile
 import unittest
@@ -23,6 +24,12 @@ class SelfPlayTest(unittest.TestCase):
         self.assertEqual(
             [rng() for _ in range(3)], [0.6270739405881613, 0.002735721180215478, 0.5274470399599522]
         )
+
+    def test_winner_follows_the_margin(self):
+        for seed in range(1, 9):
+            record = self_play(seed)
+            expected = "black" if record.margin > 0 else "white" if record.margin < 0 else "draw"
+            self.assertEqual(record.winner, expected)
 
     def test_only_the_offered_rollout_counts(self):
         self.assertTrue(is_rollout_count(16))
@@ -51,9 +58,26 @@ class CommandLineTest(unittest.TestCase):
             path = Path(folder) / "games.csv"
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(main(["rollouts", "4", "--seed", "1", "--out", str(path)]), 0)
-            lines = path.read_text(encoding="utf-8").splitlines()
-            self.assertEqual(lines[0], "seed,moves,winner,margin")
-            self.assertEqual(len(lines), 5)
+            with path.open(encoding="utf-8", newline="") as f:
+                rows = list(csv.reader(f))
+        self.assertEqual(rows[0], ["seed", "moves", "winner", "margin"])
+        expected = [
+            [str(r.seed), str(r.final.move_number), r.winner, f"{r.margin:g}"] for r in rollouts(4, 1)
+        ]
+        self.assertEqual(rows[1:], expected)
+
+    def test_rejects_a_delay_out_of_range(self):
+        for delay in ("inf", "nan", "-1", "11"):
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(main(["watch", "--delay", delay]), 2)
+            self.assertIn("delay", err.getvalue())
+
+    def test_a_finished_game_says_so(self):
+        out = io.StringIO()
+        replay(["pass", "pass"], out)
+        self.assertIn("Game over", out.getvalue())
+        self.assertIn("White wins by 7", out.getvalue())
+        self.assertNotIn("to play", out.getvalue())
 
 
 if __name__ == "__main__":

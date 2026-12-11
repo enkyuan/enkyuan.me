@@ -11,8 +11,10 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 import sys
 import time
+from collections.abc import Iterable
 from typing import TextIO
 
 from .coords import from_label, to_label
@@ -22,6 +24,9 @@ from .player import choose_move
 from .rng import seeded_rng
 from .rules import apply_move, is_over, new_game
 from .selfplay import MAX_MOVES, ROLLOUT_COUNTS, is_rollout_count, rollouts
+
+#: Longest pause `watch --delay` accepts, in seconds.
+MAX_DELAY = 10
 
 ILLEGAL = {
     "out-of-range": "That point is not on the board.",
@@ -100,7 +105,7 @@ def play(seed: int, read: TextIO, out: TextIO) -> GameState:
     return state
 
 
-def replay(lines: list[str], out: TextIO) -> GameState:
+def replay(lines: Iterable[str], out: TextIO) -> GameState:
     """Plays moves from a file, one per line (blank lines and # comments are skipped)."""
     state = new_game()
     for number, raw in enumerate(lines, start=1):
@@ -122,8 +127,11 @@ def run_rollouts(count: int, seed: int, csv_path: str | None, out: TextIO) -> No
     records = rollouts(count, seed)
     rows = rollout_rows(records)
     print(render_table(rows), file=out)
-    black_wins = sum(1 for r in records if r.winner == "black")
-    print(f"\nBlack won {black_wins} of {count} ({black_wins / count:.0%}).", file=out)
+    black = sum(1 for r in records if r.winner == "black")
+    white = sum(1 for r in records if r.winner == "white")
+    drawn = count - black - white
+    draws = f", {drawn} drawn" if drawn else ""
+    print(f"\nBlack won {black} of {count} ({black / count:.0%}), White {white}{draws}.", file=out)
     if csv_path:
         with open(csv_path, "w", newline="", encoding="utf-8") as f:
             csv.writer(f).writerows(rows)
@@ -135,7 +143,7 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     w = commands.add_parser("watch", help="Goku plays itself, one board per move.")
     w.add_argument("--seed", type=int, default=int(time.time()))
-    w.add_argument("--delay", type=float, default=0.0, help="Seconds between moves.")
+    w.add_argument("--delay", type=float, default=0.0, help=f"Seconds between moves, 0 to {MAX_DELAY:g}.")
     p = commands.add_parser("play", help="You are Black against Goku.")
     p.add_argument("--seed", type=int, default=int(time.time()))
     r = commands.add_parser("replay", help="Play a file of moves and print the result.")
@@ -145,6 +153,9 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--seed", type=int, default=1)
     o.add_argument("--out", help="Also write the table to this CSV file.")
     args = parser.parse_args(argv)
+    if args.command == "watch" and not (math.isfinite(args.delay) and 0 <= args.delay <= MAX_DELAY):
+        print(f"goku: the delay must be a number of seconds from 0 to {MAX_DELAY:g}", file=sys.stderr)
+        return 2
     if args.command == "rollouts" and not is_rollout_count(args.count):
         print(
             f"goku: the rollout count must be one of {', '.join(map(str, ROLLOUT_COUNTS))}", file=sys.stderr
@@ -158,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
             play(args.seed, sys.stdin, sys.stdout)
         elif args.command == "replay":
             with open(args.file, encoding="utf-8") as f:
-                replay(f.readlines(), sys.stdout)
+                replay(f, sys.stdout)
         else:
             run_rollouts(args.count, args.seed, args.out, sys.stdout)
     except (OSError, ValueError) as error:

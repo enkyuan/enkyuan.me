@@ -18,6 +18,11 @@ class ScoringTest(unittest.TestCase):
         self.assertEqual((score.black_stones, score.black_territory), (1, 80))
         self.assertEqual(score.margin, 74)
 
+    def test_a_zero_margin_is_a_draw(self):
+        # Komi 0 on an empty board: the margin is exactly 0.
+        board = new_game().board
+        self.assertEqual(area_score(board, 9, 0).margin, 0)
+
     def test_regions_touching_both_colours_are_neutral(self):
         board = list(new_game().board)
         board[0], board[80] = "black", "white"

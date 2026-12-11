@@ -2,7 +2,7 @@
 
 Read this before you change code. Every rule here is checked by `bun run lint`, `bun run typecheck`, `bun run test` or code review.
 
-The package manager is bun (`bun install`, `bun add`, `bun run <script>`). Don't add a `package-lock.json`, `yarn.lock` or `pnpm-lock.yaml`; `bun.lock` is the only lockfile.
+The package manager is bun (`bun install`, `bun add`, `bun run <script>`). Don't add a `package-lock.json`, `yarn.lock` or `pnpm-lock.yaml`; `bun.lock` is the only JavaScript lockfile. The Python engine in `python/` is a uv project with its own `uv.lock` (see "Python engine").
 
 ## Layers
 

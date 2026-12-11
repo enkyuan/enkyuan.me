@@ -23,8 +23,11 @@ const nextFrame = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 function summarize(records: GameRecord[]): string {
   const black = records.filter((r) => r.winner === 'black').length;
+  const white = records.filter((r) => r.winner === 'white').length;
+  const drawn = records.length - black - white;
   const moves = records.reduce((sum, r) => sum + r.final.moveNumber, 0) / records.length;
-  return `Black won ${black} · White won ${records.length - black} · ${Math.round(moves)} moves on average.`;
+  const draws = drawn > 0 ? ` · ${drawn} drawn` : '';
+  return `Black won ${black} · White won ${white}${draws} · ${Math.round(moves)} moves on average.`;
 }
 
 export function Rollouts() {
@@ -146,7 +149,7 @@ export function Rollouts() {
               <Reveal instant={!running} style={styles.gameInner}>
                 <GoBoard state={r.final} size="thumb" label={`Rollout ${first + i + 1} final position`} />
                 <span {...stylex.props(styles.caption)}>
-                  #{first + i + 1} · {r.winner === 'black' ? 'B' : 'W'}+{Math.abs(r.margin)}
+                  #{first + i + 1} · {r.winner === 'draw' ? 'Draw' : `${r.winner === 'black' ? 'B' : 'W'}+${Math.abs(r.margin)}`}
                 </span>
               </Reveal>
             </li>

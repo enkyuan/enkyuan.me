@@ -7,6 +7,7 @@ from collections.abc import Iterable
 from .coords import COLUMNS
 from .model import GameState
 from .player import evaluate
+from .rules import is_over
 from .scoring import area_score
 from .selfplay import GameRecord
 
@@ -40,14 +41,20 @@ def render_status(state: GameState) -> str:
     score = area_score(state.board, state.size, state.komi)
     value = evaluate(state)
     black, white = state.captures
-    leader = "Black" if score.margin > 0 else "White"
+    if score.margin == 0:
+        standing = "Even"
+    else:
+        leader = "Black" if score.margin > 0 else "White"
+        verb = "wins" if is_over(state) else "leads"
+        standing = f"{leader} {verb} by {abs(score.margin):g}"
+    turn = "Game over" if is_over(state) else f"{state.to_play.capitalize()} to play"
     return "\n".join(
         [
-            f"Move {state.move_number}, {state.to_play.capitalize()} to play",
+            f"Move {state.move_number}, {turn}",
             f"Captured: B {black} · W {white}",
             f"Area: B {score.black_stones + score.black_territory} · "
             f"W {score.white_stones + score.white_territory} · komi {state.komi:g}",
-            f"{leader} leads by {abs(score.margin):g} · win estimate B {value['black']:.0%}",
+            f"{standing} · win estimate B {value['black']:.0%}",
         ]
     )
 

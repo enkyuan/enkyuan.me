@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal, TypeAlias
 
 from .model import Color, GameState, Illegal
 from .player import choose_move
@@ -16,11 +17,15 @@ ROLLOUT_COUNTS = (4, 16, 64)
 MAX_MOVES = 200
 
 
+#: "draw" when the area margin is exactly 0 (jigo), which integer komi allows.
+Winner: TypeAlias = Color | Literal["draw"]
+
+
 @dataclass(frozen=True)
 class GameRecord:
     seed: int
     final: GameState
-    winner: Color
+    winner: Winner
     margin: float
 
 
@@ -38,7 +43,8 @@ def self_play(seed: int) -> GameRecord:
             raise RuntimeError(f"Goku chose an illegal move ({result.reason}) at move {state.move_number}")
         state = result.state
     margin = area_score(state.board, state.size, state.komi).margin
-    return GameRecord(seed=seed, final=state, winner="black" if margin > 0 else "white", margin=margin)
+    winner: Winner = "black" if margin > 0 else "white" if margin < 0 else "draw"
+    return GameRecord(seed=seed, final=state, winner=winner, margin=margin)
 
 
 def rollouts(count: int, seed: int) -> list[GameRecord]:
