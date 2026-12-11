@@ -25,10 +25,10 @@ bun run build
 
 One-time setup, in this order:
 
-1. **Repository.** Rename it to `enkyuan.me` on GitHub, then point your clone at it:
-   `git remote set-url origin git@github.com:enkyuan/enkyuan.me.git`
+1. **Repository.** The repository is `enkyuan/www` on GitHub. Point your clone at it:
+   `git remote set-url origin git@github.com:enkyuan/www.git`
 2. **Deploy key.** Run `ssh-keygen -t ed25519 -f enkyuan-me-deploy -N ""`. Add `enkyuan-me-deploy.pub` under GitHub → Settings → Deploy keys, with write access. Add the private key under CircleCI → Project Settings → SSH Keys → Additional SSH Keys, with hostname `github.com`. Then delete both files locally.
-3. **CircleCI.** Set up the project from the renamed repository. The first `main` build creates `gh-pages`.
+3. **CircleCI.** Set up the project from the repository. The first `main` build creates `gh-pages`.
 4. **Pages.** In GitHub → Settings → Pages, set the source to "Deploy from a branch", `gh-pages`, `/ (root)`. Keep `enkyuan.me` as the custom domain. The site served by the old Actions deployment stays up until you switch.
 
 ### Goku (goku.enkyuan.me)
